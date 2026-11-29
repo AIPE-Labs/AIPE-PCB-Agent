@@ -1,0 +1,78 @@
+{
+  "task_id": "semiconductor-screening",
+  "task_version": "0.1.0",
+  "capability_id": "aipe.semiconductor-database",
+  "status": "completed",
+  "source_state_id": "aipe.workflow.dab-10kw-benchmark",
+  "source_state_sha256": "005237e943ea4082b9c215cbd77ca16c7b2d9c3c53675c46df013afc8e93cd75",
+  "outputs": {
+    "dataset_sha256": "0ba7710b928cc2e6fb924ad991a5acbd5e7377f68cde89cd1fae6011172a21c0",
+    "primary_part_number": "C4MS047120K",
+    "secondary_part_number": "C3M0025065K",
+    "primary_rth_jc_K_per_W": 0.634779,
+    "secondary_rth_jc_K_per_W": 0.45758000000000004,
+    "primary_selected": {
+      "candidate_id": "candidate_wolfspeed_c4ms047120k",
+      "canonical_id": "wolfspeed_c4ms047120k",
+      "fixed_point": {
+        "converged": true,
+        "junction_temperature": 320.24128738501344,
+        "loss": 5.742960792994895
+      },
+      "id_rating_A": 37.0,
+      "integration": "discrete",
+      "loss_complete": true,
+      "loss_conduction_W": 6.186625645850245,
+      "loss_evidence": "canonical_tensor",
+      "loss_flags": [
+        "guard_rows_dropped:junction_temperature",
+        "method:rms_equivalent_resistance",
+        "interpolated:gate_resistance_off",
+        "interpolated:dc_bus_voltage",
+        "interpolated:current",
+        "zvs_turn_on_assumed_lossless"
+      ],
+      "loss_total_W_at_tj": 8.301449461533934,
+      "loss_turn_off_W": 2.114823815683689,
+      "manufacturer": "Wolfspeed",
+      "package": "TO-247-4",
+      "part_number": "C4MS047120K",
+      "rth_junction_to_case_K_per_W": 0.634779,
+      "tj_at_fixed_loss_K": 323.40045546466337,
+      "tj_max_rating_K": 448.15,
+      "vds_rating_V": 1200.0
+    },
+    "secondary_selected": {
+      "candidate_id": "candidate_wolfspeed_c3m0025065k",
+      "canonical_id": "wolfspeed_c3m0025065k",
+      "fixed_point": {
+        "converged": true,
+        "junction_temperature": 327.3151755131395,
+        "loss": 13.393951770210762
+      },
+      "id_rating_A": 70.0,
+      "integration": "discrete",
+      "loss_complete": true,
+      "loss_conduction_W": 10.70570029617583,
+      "loss_evidence": "canonical_tensor",
+      "loss_flags": [
+        "guard_rows_dropped:junction_temperature",
+        "method:rms_equivalent_resistance",
+        "rg_scaling:plecs_formula",
+        "interpolated:dc_bus_voltage",
+        "interpolated:current",
+        "zvs_turn_on_assumed_lossless"
+      ],
+      "loss_total_W_at_tj": 14.97610734126009,
+      "loss_turn_off_W": 4.2704070450842595,
+      "manufacturer": "Wolfspeed",
+      "package": "TO-247-4",
+      "part_number": "C3M0025065K",
+      "rth_junction_to_case_K_per_W": 0.45758000000000004,
+      "tj_at_fixed_loss_K": 328.9884316019698,
+      "tj_max_rating_K": 448.15,
+      "vds_rating_V": 650.0
+    }
+  },
+  "_note": "Trimmed copy of AIPE-Workflows examples/dab-10kw/results-linux/tasks/semiconductor-screening/envelope.json (v0.2.1): only the fields automation/dab_v1/selection.py reads."
+}

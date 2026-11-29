@@ -19,6 +19,7 @@ on:
       - examples/dab-10kw/requirements/**
       - .github/workflows/dab-boards.yml
       - automation/setup/install_kicad_ubuntu.sh
+      - tests/fixtures/workflows-semiconductor-screening.json
 
 jobs:
   board:
@@ -49,4 +50,36 @@ jobs:
           path: |
             examples/dab-10kw
             !examples/dab-10kw/**/libraries/**
+          retention-days: 30
+
+  selected-devices:
+    name: primary-power with the devices of a Workflows run
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      AIPE_DAB_PROJECT_DIR: ${{ github.workspace }}/run/dab-10kw
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install KiCad 10
+        run: bash automation/setup/install_kicad_ubuntu.sh
+      - name: Requirement set with the device selection of the recorded AIPE-Workflows run
+        run: |
+          python3 -m automation.dab_v1.selection --project-dir "$AIPE_DAB_PROJECT_DIR" \
+            --from-workflows tests/fixtures/workflows-semiconductor-screening.json
+      - name: Generate the schematic, run ERC and place the board outside the repository tree
+        run: python3 -m automation.dab_v1.pipeline --board primary-power --stages schematic,floorplan
+      - name: The generated board carries the selected device, not the example's
+        run: |
+          grep -c C4MS047120K "$AIPE_DAB_PROJECT_DIR/components/bom_primary-power.csv"
+          grep -c C4MS047120K "$AIPE_DAB_PROJECT_DIR/primary-power/dab-primary.kicad_pcb"
+          ! grep -q C3M0075120K "$AIPE_DAB_PROJECT_DIR/primary-power/dab-primary.kicad_pcb"
+          git status --porcelain examples | head -5
+          test -z "$(git status --porcelain examples)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dab-10kw-selected-devices
+          path: |
+            run/dab-10kw
+            !run/dab-10kw/**/libraries/**
           retention-days: 30

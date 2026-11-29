@@ -12,11 +12,16 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-EXAMPLE = ROOT / 'examples/dab-10kw'
+# The project directory holds requirements/ (inputs) and receives every generated file.  It is the repository's
+# example unless AIPE_DAB_PROJECT_DIR names another directory, which is how a run outside the repository (for
+# instance an AIPE-Workflows run with its own device selection, see automation/dab_v1/selection.py) gets its own boards.
+PROJECT_DIR_ENV = 'AIPE_DAB_PROJECT_DIR'
+EXAMPLE = Path(os.environ[PROJECT_DIR_ENV]).expanduser().resolve() if os.environ.get(PROJECT_DIR_ENV) else ROOT / 'examples/dab-10kw'
 REQUIREMENTS = EXAMPLE / 'requirements'
 DESIGN = EXAMPLE / 'design'
 VERIFICATION = EXAMPLE / 'verification'
@@ -216,8 +221,22 @@ def load_yaml(path: Path):
     return yaml.safe_load(text)
 
 
+def rel(path) -> str:
+    """Path as recorded in evidence files: relative to the repository, else to the project directory, with '/'."""
+    resolved = Path(path).resolve()
+    for base in (ROOT, EXAMPLE):
+        try:
+            return resolved.relative_to(base).as_posix()
+        except ValueError:
+            continue
+    return resolved.as_posix()
+
+
 def requirement_files() -> dict:
-    return {p.stem: p for p in sorted(REQUIREMENTS.glob('*.yaml'))}
+    files = {p.stem: p for p in sorted(REQUIREMENTS.glob('*.yaml'))}
+    if (REQUIREMENTS / 'selection.json').is_file():
+        files['selection'] = REQUIREMENTS / 'selection.json'
+    return files
 
 
 class Requirements:
@@ -231,6 +250,11 @@ class Requirements:
         self.interfaces = load_yaml(self.root / 'interfaces.yaml')
         self.floorplans = {b: load_yaml(self.root / f'floorplan_{b}.yaml') for b in BOARDS}
         self.routing = {b: load_yaml(self.root / f'routing_{b}.yaml') for b in BOARDS}
+        self.selection = None
+        selection_path = self.root / 'selection.json'
+        if selection_path.is_file():
+            from automation.dab_v1 import selection
+            self.selection = selection.apply(self.components, json.loads(selection_path.read_text(encoding='utf-8')))
         self.validate()
 
     def board(self, board: str) -> dict:
@@ -307,7 +331,7 @@ class Requirements:
     def dump(self, path: Path) -> None:
         """Write the resolved requirement set as JSON next to the design records (what the generators saw)."""
         payload = dict(specification=self.specification, design_constraints=self.constraints, components=self.components,
-                       interfaces=self.interfaces, floorplans=self.floorplans, routing=self.routing)
+                       interfaces=self.interfaces, floorplans=self.floorplans, routing=self.routing, selection=self.selection)
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(payload, indent=2, default=str) + '\n', encoding='utf-8')
 
