@@ -1,11 +1,12 @@
-name: Host tests (no KiCad)
+name: Tests
 
-# The repository's unit tests run with a plain Python interpreter: numpy for the grid router, PyYAML and Shapely for the
-# requirement loaders and pour merging, pytest as the runner. Everything that needs KiCad (kicad-cli ERC/DRC, pcbnew board
-# construction, the synthetic routed-board DRC of tests/test_grid_router.py, the V3 and DAB-V1 generators' native stages)
-# is detected through automation.setup.detect_kicad and is SKIPPED here, never passed: the job prints the skip reasons
-# (-rs) and the summary line states how many tests were skipped. Native ERC/DRC evidence is produced on a workstation
-# with KiCad 10 and committed under examples/*/verification with hashed manifests.
+# Two jobs with different jobs to do.
+#   host-tests   - a plain Python interpreter, no KiCad: the pure-Python parts (router, loaders, checkers). Tests that
+#                  need KiCad skip here and say so (-rs).
+#   kicad-tests  - installs KiCad 10 and runs the same suite with AIPE_REQUIRE_KICAD=1: a missing kicad-cli is an error
+#                  and a KiCad-dependent test that skips is a failure (tests/conftest.py), so this job cannot stay green
+#                  while exercising nothing.
+# Generating and routing the DAB boards takes tens of minutes per board and lives in dab-boards.yml.
 
 on:
   push:
@@ -14,7 +15,8 @@ on:
 
 jobs:
   host-tests:
-    runs-on: ubuntu-latest
+    name: Host tests (no KiCad)
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -25,8 +27,23 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install -e ".[test]"
-      - name: Confirm that KiCad is absent (the KiCad-dependent tests must skip, not pass)
-        run: |
-          python -m automation.setup.detect_kicad || echo "kicad-cli not found: KiCad-dependent tests will be skipped"
       - name: Run the host tests
         run: python -m pytest -q -rs
+
+  kicad-tests:
+    name: Native tests (KiCad 10)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      AIPE_REQUIRE_KICAD: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install KiCad 10 and the Python packages of its interpreter
+        run: bash automation/setup/install_kicad_ubuntu.sh
+      - name: KiCad must be present (a missing kicad-cli is an error here)
+        run: |
+          python3 -m automation.setup.detect_kicad
+          kicad-cli version | grep -E '^10\.'
+          python3 -c "import pcbnew; print('pcbnew', pcbnew.Version())"
+      - name: Run the whole suite; KiCad-dependent tests must run, not skip
+        run: python3 -m pytest -q -rs

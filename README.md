@@ -35,7 +35,9 @@ python -m automation.knowledge.query "recommended layout practices for an isolat
 python -m automation.dab_v1.pipeline --board primary-power --stages floorplan,copper,route,verify --time-budget 2700
 ```
 
-The tests run without KiCad (KiCad-dependent tests skip and say so); the pipeline's board stages need KiCad 10.
+Without KiCad the KiCad-dependent tests skip and say so; CI also runs the whole suite on a runner with KiCad 10, where a
+skip is a failure (`AIPE_REQUIRE_KICAD=1`). On Ubuntu 24.04 `bash automation/setup/install_kicad_ubuntu.sh` installs
+KiCad 10 and the Python packages its interpreter needs; the pipeline's board stages need KiCad 10.
 `--time-budget` time-boxes the router: unrouted nets are reported, the board is still saved and verified.
 
 ## Project Information
@@ -47,9 +49,8 @@ The tests run without KiCad (KiCad-dependent tests skip and say so); the pipelin
   finished boards. No board has been fabricated.
 - Developer: Fulong Li
 - Organisation: Spirit Connect / AIPE Labs
-- License: code — MIT is declared in `aipe.yaml`, but the repository contains no LICENSE file yet (the licence text has
-  to be added by the maintainer); KiCad library data under `examples/*/libraries` — CC-BY-SA-4.0 with the KiCad
-  library exception (`examples/dab-10kw/control/libraries/LICENSE.md`).
+- License: code - MIT ([LICENSE](LICENSE)); KiCad library data under `examples/*/libraries` - CC-BY-SA-4.0 with the
+  KiCad library exception (`examples/dab-10kw/control/libraries/LICENSE.md`).
 
 ## Documentation
 
@@ -60,4 +61,5 @@ The tests run without KiCad (KiCad-dependent tests skip and say so); the pipelin
 - SiC buck examples and milestone history (former README): [docs/history.md](docs/history.md),
   [V3 package](examples/sic-buck-400v-200v-5kw-v3/README.md)
 - [Host environment](docs/environment.md), [installation plan](docs/installation-plan.md),
-  [CI workflow](.github/workflows/tests.yml)
+  [CI tests](.github/workflows/tests.yml),
+  [CI board generation](.github/workflows/dab-boards.yml), [task briefs of each generation](docs/history/README.md)
