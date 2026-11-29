@@ -11,7 +11,7 @@ description = "Reproducible KiCad 10 automation for power-electronics PCBs: requ
 readme = "README.md"
 requires-python = ">=3.10"
 authors = [{ name = "Fulong Li" }]
-# No LICENSE file is present in the repository; aipe.yaml declares MIT. The maintainer has to add the licence text before a release.
+license = { text = "MIT" }
 dependencies = ["numpy>=1.24"]
 
 [project.optional-dependencies]
@@ -24,7 +24,7 @@ analysis = ["scipy>=1.10"]
 test = ["pytest>=7.0", "pyyaml>=6.0", "shapely>=2.0", "scipy>=1.10"]
 
 [project.urls]
-Repository = "https://github.com/FulongLi/AIPE-PCB-Agent"
+Repository = "https://github.com/AIPE-Labs/AIPE-PCB-Agent"
 
 [tool.setuptools.packages.find]
 include = ["automation*"]
