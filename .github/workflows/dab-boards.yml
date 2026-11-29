@@ -20,6 +20,10 @@ on:
       - .github/workflows/dab-boards.yml
       - automation/setup/install_kicad_ubuntu.sh
 
+concurrency:
+  group: dab-boards-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   board:
     name: ${{ matrix.board }}
