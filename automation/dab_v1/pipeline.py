@@ -33,6 +33,7 @@ def kicad_python():
 
 def run_stage(board: str, stage: str, verify_stages: str, time_budget: float = 0.0) -> dict:
     start = time.monotonic()
+    wall_start = time.time() - 1.0
     if stage == 'schematic':
         from automation.dab_v1 import schematics
         result = schematics.generate(rq.load(), board, erc=True)
@@ -51,6 +52,13 @@ def run_stage(board: str, stage: str, verify_stages: str, time_budget: float = 0
                                    timeout=(time_budget + 2400) if (stage == 'route' and time_budget > 0) else 7200)
         result = dict(exit_code=completed.returncode, tail=(completed.stdout + completed.stderr)[-1500:])
         ok = completed.returncode == 0
+        if stage == 'route' and not ok:
+            # the router exits 1 when connections stay open, after it has poured, filled and saved the board: that board
+            # must still be verified, so that the open connections appear in the DRC and in the summary
+            report = rq.EXAMPLE / 'pcb' / f'routing_report_{board}.json'
+            if report.is_file() and report.stat().st_mtime >= wall_start:
+                result['board_saved'] = True
+                result['unresolved'] = len(json.loads(report.read_text(encoding='utf-8')).get('unresolved') or [])
     elif stage == 'verify':
         from automation.dab_v1 import verify
         summary = verify.run(rq.load(), board, verify_stages.split(','))
@@ -78,7 +86,8 @@ def main(argv=None) -> int:
             worst = 1
             if stage != 'verify':
                 print(json.dumps(entry['result'], indent=2, default=str)[-2000:], flush=True)
-                break
+                if not entry['result'].get('board_saved'):
+                    break
     log['finished_utc'] = datetime.now(timezone.utc).isoformat()
     rq.VERIFICATION.mkdir(parents=True, exist_ok=True)
     (rq.VERIFICATION / f'pipeline_{args.board}.json').write_text(json.dumps(log, indent=2, default=str) + '\n', encoding='utf-8')
