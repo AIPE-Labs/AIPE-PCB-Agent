@@ -53,7 +53,7 @@ validation:
     - examples/sic-buck-400v-200v-5kw-v3/verification/final_validation.json
     - docs/dab-10kw/review-report.md
   limitations:
-    - 'Tested means: 392 host-side unit tests (unittest/pytest) plus native kicad-cli ERC/DRC runs recorded as hashed manifests under the examples; nothing has been fabricated, energised or measured.'
+    - 'Tested means: the unit tests (pytest), run in CI both without KiCad and on a runner with KiCad 10 where no KiCad-dependent test may skip, plus the DAB boards regenerated from their requirement files in CI with native kicad-cli ERC/DRC; nothing has been fabricated, energised or measured.'
     - 'Zero native ERC/DRC findings are statements about the generated files under the recorded rule set; they establish neither electrical safety nor insulation compliance nor manufacturability. Insulation-coordination values are IEC 60664-1 reference inputs labelled to-be-reviewed.'
     - 'Routing is a deterministic grid-router proposal; incomplete routings are reported as unresolved connections and remain visible in the DRC reports (see docs/dab-10kw/review-report.md for the DAB-V1 status).'
     - 'Several pin tables and the controlCARD contact map of the DAB-V1 example are transcribed assumptions recorded in automation/dab_v1/parts.py and examples/dab-10kw/requirements/interfaces.yaml.'
@@ -63,6 +63,8 @@ documentation:
   - docs/agent-workflow.md
   - docs/pcb-design-rules.md
   - docs/knowledge-system.md
+  - docs/agent-interface.md
+  - docs/scope-and-limits.md
   - docs/dab-10kw/architecture-review.md
   - docs/dab-10kw/review-report.md
   - examples/dab-10kw/README.md

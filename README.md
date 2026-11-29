@@ -32,7 +32,8 @@ python -m automation.setup.detect_kicad    # locates an installed KiCad 10 (kica
 ```text
 python -m pytest -q
 python -m automation.knowledge.query "recommended layout practices for an isolated SiC gate driver"
-python -m automation.dab_v1.pipeline --board primary-power --stages floorplan,copper,route,verify --time-budget 2700
+python -m automation.dab_v1.pipeline --board primary-power --time-budget 2700
+python -m automation.dab_v1.selection --from-workflows <envelope.json> --project-dir <dir>   # boards for a run's devices
 ```
 
 Without KiCad the KiCad-dependent tests skip and say so; CI also runs the whole suite on a runner with KiCad 10, where a
@@ -42,7 +43,7 @@ KiCad 10 and the Python packages its interpreter needs; the pipeline's board sta
 
 ## Project Information
 
-- Version: 0.1.0 (`pyproject.toml`; first declared version, aligned with `aipe.yaml` schema 0.1.0)
+- Version: 0.2.0 ([changelog](CHANGELOG.md))
 - Status: Prototype. SiC buck V3: two routed boards at zero native ERC/DRC findings. DAB-V1 (re-run of 2026-10-21):
   ERC 0 on all three boards, DRC 0 violations other than unconnected items (18 / 18 / 28 dangling-track warnings),
   26 / 23 / 24 connections still open on primary / secondary / control (from 82 / 81 / 499) - routing candidates, not
@@ -54,6 +55,8 @@ KiCad 10 and the Python packages its interpreter needs; the pipeline's board sta
 
 ## Documentation
 
+- [Interface for agents and scripts](docs/agent-interface.md), [scope and limits](docs/scope-and-limits.md) - what is
+  checked, how far the boards are from finished, what breaks outside 10 kW
 - [Automation architecture](docs/architecture.md), [workflow and acceptance gates](docs/agent-workflow.md),
   [PCB design rules](docs/pcb-design-rules.md), [knowledge system](docs/knowledge-system.md)
 - DAB-V1: [example README](examples/dab-10kw/README.md), [architecture review](docs/dab-10kw/architecture-review.md),
