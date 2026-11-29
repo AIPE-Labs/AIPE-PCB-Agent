@@ -10,5 +10,5 @@ $SUDO apt-get update -qq
 $SUDO apt-get install -y --no-install-recommends \
     kicad kicad-symbols kicad-footprints \
     libngspice0 \
-    python3-numpy python3-yaml python3-shapely python3-scipy python3-pytest python3-jsonschema python3-referencing
+    python3-numpy python3-yaml python3-shapely python3-scipy python3-pytest
 kicad-cli version
