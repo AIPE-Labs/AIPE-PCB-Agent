@@ -26,7 +26,9 @@ def evaluate(board: str, require_routed: bool = False) -> tuple[list[str], list[
     if pipeline_path.is_file():
         stages = json.loads(pipeline_path.read_text(encoding='utf-8'))['stages']
         lines += ['| Stage | OK | Seconds |', '|---|---|---|'] + [f"| {s['stage']} | {s['ok']} | {s['seconds']} |" for s in stages] + ['']
-        failures += [f"stage {s['stage']} failed" for s in stages if not s['ok'] and s['stage'] != 'verify']
+        # verify is judged below from its records; a route stage that saved a board with open connections is too
+        failures += [f"stage {s['stage']} failed" for s in stages
+                     if not s['ok'] and s['stage'] != 'verify' and not (s.get('result') or {}).get('board_saved')]
     else:
         failures.append('no pipeline record: the pipeline did not finish')
     if not summary_path.is_file():
