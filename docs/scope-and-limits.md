@@ -30,8 +30,9 @@ whether to rely on a result.
 
 ## How far from a finished board
 
-The grid router is deterministic and time-boxed. On the DAB example it leaves a few dozen connections open per
-board; the DRC reports them, and `verify` fails while they exist. Between a netlist check and a board one would send
+The grid router is deterministic and time-boxed. On the DAB example it leaves 26, 23 and 61 connections open
+(primary, secondary, control; CI run of 2026-11-29). The control board's router stops at its 45-minute time box, so
+a faster machine routes more of it (24 open on the original workstation); the DRC reports them, and `verify` fails while they exist. Between a netlist check and a board one would send
 to a fabricator, these boards are a **placed, mostly routed, rule-checked proposal**: correct connectivity where
 routed, correct spacing classes, sensible partitioning, and not yet a power-stage layout. The largest missing pieces,
 in order: completing the routing; a gate-drive layout placed for loop area rather than routed after the fact;

@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0 - unreleased
+## 0.2.0 - 2026-11-29
 
 First release from the AIPE-Labs organisation.
 
@@ -14,6 +14,10 @@ First release from the AIPE-Labs organisation.
 - `requirements/selection.json` and `automation.dab_v1.selection`: the bridge MOSFETs follow the device selection
   of a design run (TO-247-4 only; other packages and power modules are refused with the reason).
 - `docs/agent-interface.md`, `docs/scope-and-limits.md`.
+
+### Fixed
+- The DAB pipeline stopped before DRC and exports whenever the router left a connection open, so the open
+  connections of a run were reported nowhere; the saved board is now always verified.
 
 ### Changed
 - Repository address is `https://github.com/AIPE-Labs/AIPE-PCB-Agent`.
