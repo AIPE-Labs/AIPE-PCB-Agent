@@ -44,10 +44,13 @@ KiCad 10 and the Python packages its interpreter needs; the pipeline's board sta
 ## Project Information
 
 - Version: 0.2.0 ([changelog](CHANGELOG.md))
-- Status: Prototype. SiC buck V3: two routed boards at zero native ERC/DRC findings. DAB-V1 (re-run of 2026-10-21):
-  ERC 0 on all three boards, DRC 0 violations other than unconnected items (18 / 18 / 28 dangling-track warnings),
-  26 / 23 / 24 connections still open on primary / secondary / control (from 82 / 81 / 499) - routing candidates, not
-  finished boards. No board has been fabricated.
+- Status: Prototype. The three DAB-V1 boards are regenerated from their requirement files by CI on a clean Ubuntu
+  runner with KiCad 10.0.8 (run of 2026-11-29: 37 / 37 / 49 minutes for primary / secondary / control): ERC 0, no DRC
+  finding other than open connections, netlists equal, exports complete - and 26 / 23 / 61 connections still open.
+  The power boards reproduce the workstation result of 2026-10-21 exactly; the control board's router is cut by its
+  45-minute time box, so its result depends on machine speed (24 open on the workstation). These are routing
+  candidates, not finished boards; see [scope and limits](docs/scope-and-limits.md). SiC buck V3: two routed boards at
+  zero native ERC/DRC findings (recorded on a workstation, not regenerated in CI). No board has been fabricated.
 - Developer: Fulong Li
 - Organisation: Spirit Connect / AIPE Labs
 - License: code - MIT ([LICENSE](LICENSE)); KiCad library data under `examples/*/libraries` - CC-BY-SA-4.0 with the
