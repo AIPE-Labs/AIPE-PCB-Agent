@@ -20,7 +20,6 @@ from automation.knowledge import acquire, allegro_netlist, check_evidence, inspe
 from automation.knowledge.common import CACHE, KNOWLEDGE, ROOT, load_json, sha256_file
 from automation.knowledge.schema_check import SchemaError, Validator
 
-BUCK_RELEASE = ROOT / "examples" / "buck-48v-24v-1kw" / "releases" / "v1"
 
 
 class SchemaValidatorTests(unittest.TestCase):
@@ -325,15 +324,6 @@ class RepositoryBoundaryTests(unittest.TestCase):
             return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, check=True).stdout
         except (OSError, subprocess.CalledProcessError) as error:
             self.skipTest(f"git unavailable: {error}")
-
-    def test_frozen_buck_v1_matches_its_manifest(self):
-        manifest = load_json(BUCK_RELEASE / "SHA256SUMS.json")
-        self.assertGreater(len(manifest["files"]), 100)
-        for name, expected in manifest["files"].items():
-            with self.subTest(file=name):
-                path = BUCK_RELEASE / name
-                self.assertEqual(path.stat().st_size, expected["bytes"])
-                self.assertEqual(sha256_file(path), expected["sha256"])
 
     def test_no_raw_third_party_files_are_tracked(self):
         tracked = self.git("ls-files", "knowledge").split()

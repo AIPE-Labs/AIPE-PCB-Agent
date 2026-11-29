@@ -376,7 +376,8 @@ class RepositoryTests(unittest.TestCase):
         self.assertEqual(cmp.value_of(v1["vin_range_V"]), (36.0, 54.0))
         self.assertEqual(cmp.value_of(v1["simulation_runs"]), 0)
         self.assertEqual(cmp.value_of(v1["assembly_height_mm"]), 57.0)
-        self.assertEqual(v1["sources"]["missing"], [])
+        # the frozen releases/ copies are no longer in the tree (docs/history/README.md); everything else must be present
+        self.assertEqual([m for m in v1["sources"]["missing"] if "/releases/" not in m], [])
 
     def test_report_against_this_checkout_writes_to_a_temporary_directory(self):
         report = cmp.build_report(cmp.ROOT)
