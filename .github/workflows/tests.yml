@@ -36,6 +36,7 @@ jobs:
     timeout-minutes: 60
     env:
       AIPE_REQUIRE_KICAD: "1"
+      AIPE_NGSPICE_DLL: /usr/lib/x86_64-linux-gnu/libngspice.so.0   # the simulation tests load ngspice as a library
     steps:
       - uses: actions/checkout@v4
       - name: Install KiCad 10 and the Python packages of its interpreter
