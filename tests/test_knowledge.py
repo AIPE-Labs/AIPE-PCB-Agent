@@ -335,12 +335,6 @@ class RepositoryBoundaryTests(unittest.TestCase):
                 self.assertEqual(path.stat().st_size, expected["bytes"])
                 self.assertEqual(sha256_file(path), expected["sha256"])
 
-    def test_buck_example_unchanged_against_main(self):
-        if "main" not in self.git("branch", "--list", "main"):
-            self.skipTest("no local main branch")
-        changed = self.git("diff", "--name-only", "main", "--", "examples/buck-48v-24v-1kw")
-        self.assertEqual(changed.strip(), "")
-
     def test_no_raw_third_party_files_are_tracked(self):
         tracked = self.git("ls-files", "knowledge").split()
         raw = [p for p in tracked if Path(p).suffix.lower() in

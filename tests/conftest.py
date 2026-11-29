@@ -11,6 +11,7 @@ import pytest
 
 ALLOWED_SKIP_REASONS = (
     'reference cache not present',  # manufacturer documents are not redistributable and are never in the repository
+    'in-process placement is exercised through --place',  # unconditional skip of a placeholder test, unrelated to KiCad
 )
 
 
