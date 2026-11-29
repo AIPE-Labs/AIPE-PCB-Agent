@@ -40,7 +40,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Install KiCad 10 and the Python packages of its interpreter
-        run: bash automation/setup/install_kicad_ubuntu.sh
+        run: |
+          bash automation/setup/install_kicad_ubuntu.sh
+          # the knowledge-schema cross-check needs jsonschema >= 4.18 (registry support); Ubuntu 24.04 packages 4.10
+          python3 -m pip install --user --break-system-packages "jsonschema>=4.18"
       - name: KiCad must be present (a missing kicad-cli is an error here)
         run: |
           python3 -m automation.setup.detect_kicad
