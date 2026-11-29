@@ -21,6 +21,10 @@ on:
       - automation/setup/install_kicad_ubuntu.sh
       - tests/fixtures/workflows-semiconductor-screening.json
 
+concurrency:
+  group: dab-boards-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   board:
     name: ${{ matrix.board }}

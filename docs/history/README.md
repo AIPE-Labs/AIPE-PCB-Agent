@@ -17,7 +17,8 @@ Until November 2026 the tree also held byte-for-byte frozen copies of earlier ge
 (`examples/buck-48v-24v-1kw/releases/v1`, `examples/sic-buck-400v-200v-5kw/releases/v2` and `v2.1`, each with a
 `*-review-package.zip`) and the STEP model of every assembled board (`manufacturing/**/step/board.step`): about
 590 MB of generated files, of which the release copies duplicated their neighbouring directories. They were removed
-from the tree to keep a checkout small. Nothing is lost:
+from the tree to keep a checkout small (six small V2 baseline files that a test compares against remain under
+`examples/sic-buck-400v-200v-5kw/releases/v2`). Nothing is lost:
 
 - every file is in the Git history at commit `b0e0710` - browse
   <https://github.com/AIPE-Labs/AIPE-PCB-Agent/tree/b0e0710/examples>;
