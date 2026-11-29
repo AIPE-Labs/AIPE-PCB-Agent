@@ -89,8 +89,8 @@ freeze and GitHub hand-off state.
 - Layout PDFs: [power board](../examples/sic-buck-400v-200v-5kw/review/pcb_layout_power.pdf), [control board](../examples/sic-buck-400v-200v-5kw/review/pcb_layout_control.pdf)
 - Power board renders: [front](../examples/sic-buck-400v-200v-5kw/review/pcb_front_power.png), [back](../examples/sic-buck-400v-200v-5kw/review/pcb_back_power.png), [3D](../examples/sic-buck-400v-200v-5kw/review/pcb_3d_power.png)
 - Control board renders: [front](../examples/sic-buck-400v-200v-5kw/review/pcb_front_control.png), [back](../examples/sic-buck-400v-200v-5kw/review/pcb_back_control.png), [3D](../examples/sic-buck-400v-200v-5kw/review/pcb_3d_control.png)
-- [Frozen V2.1](../examples/sic-buck-400v-200v-5kw/releases/v2.1/README.md) (1015 files, `SHA256SUMS.json`, source commit `4f533ac`)
-- [Portable V2.1 review archive](../examples/sic-buck-400v-200v-5kw/releases/v2.1-review-package.zip)
+- [Frozen V2.1](https://github.com/AIPE-Labs/AIPE-PCB-Agent/blob/b0e0710/examples/sic-buck-400v-200v-5kw/releases/v2.1/README.md) (1015 files, `SHA256SUMS.json`, source commit `4f533ac`)
+- [Portable V2.1 review archive](https://github.com/AIPE-Labs/AIPE-PCB-Agent/blob/b0e0710/examples/sic-buck-400v-200v-5kw/releases/v2.1-review-package.zip)
 
 ## V2 status
 
@@ -118,8 +118,8 @@ priorities and the freeze and GitHub handoff state.
 - [V2 execution status](status-v2.md)
 - [V2 reproduction instructions](reproduce-v2.md)
 - [Knowledge-base feedback from V2](knowledge-feedback-v2.md)
-- [Frozen V2](../examples/sic-buck-400v-200v-5kw/releases/v2/README.md) (868 files, `SHA256SUMS.json`, source commit `f72052f`)
-- [Portable V2 review archive](../examples/sic-buck-400v-200v-5kw/releases/v2-review-package.zip)
+- [Frozen V2](https://github.com/AIPE-Labs/AIPE-PCB-Agent/blob/b0e0710/examples/sic-buck-400v-200v-5kw/releases/v2/README.md) (868 files, `SHA256SUMS.json`, source commit `f72052f`)
+- [Portable V2 review archive](https://github.com/AIPE-Labs/AIPE-PCB-Agent/blob/b0e0710/examples/sic-buck-400v-200v-5kw/releases/v2-review-package.zip)
 
 ## V1 status
 
@@ -137,8 +137,8 @@ handoff state.
 - [Known issues](../examples/buck-48v-24v-1kw/verification/known_issues.md)
 - [Verification summary](../examples/buck-48v-24v-1kw/verification/verification-summary.json)
 - [Reproduction instructions](reproduce-v1.md)
-- [Frozen V1](../examples/buck-48v-24v-1kw/releases/v1/README.md)
-- [Portable V1 review archive](../examples/buck-48v-24v-1kw/releases/v1-review-package.zip)
+- [Frozen V1](https://github.com/AIPE-Labs/AIPE-PCB-Agent/blob/b0e0710/examples/buck-48v-24v-1kw/releases/v1/README.md)
+- [Portable V1 review archive](https://github.com/AIPE-Labs/AIPE-PCB-Agent/blob/b0e0710/examples/buck-48v-24v-1kw/releases/v1-review-package.zip)
 
 ## Engineering Knowledge System (V0)
 
