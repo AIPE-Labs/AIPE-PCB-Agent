@@ -57,7 +57,7 @@ def stage_erc(req, board: str) -> dict:
     p = paths(req, board)
     code, manifest = run_check('erc', p['sch'], p['verification'] / 'erc', cli=find_kicad_cli())
     data = read(manifest)
-    return dict(exit_code=code, manifest=str(Path(manifest).relative_to(ROOT)), finding_count=data.get('finding_count'), status=data.get('status'),
+    return dict(exit_code=code, manifest=rq.rel(manifest), finding_count=data.get('finding_count'), status=data.get('status'),
                 report_sha256=data.get('report_sha256'))
 
 
@@ -78,9 +78,9 @@ def stage_drc(req, board: str) -> dict:
             if '[' in text and ']' in text:
                 net = text[text.index('[') + 1:text.index(']')]
                 unconnected_nets[net] = unconnected_nets.get(net, 0) + 1
-    return dict(exit_code=code, manifest=str(Path(manifest).relative_to(ROOT)), finding_counts=data.get('finding_counts'), status=data.get('status'),
+    return dict(exit_code=code, manifest=rq.rel(manifest), finding_counts=data.get('finding_counts'), status=data.get('status'),
                 by_type=dict(sorted(by_type.items())), ignored_checks=report.get('ignored_checks', []), report_sha256=data.get('report_sha256'),
-                report=str(Path(data['report']).relative_to(ROOT)) if data.get('report') else None,
+                report=rq.rel(data['report']) if data.get('report') else None,
                 unconnected_nets=dict(sorted(unconnected_nets.items(), key=lambda kv: (-kv[1], kv[0]))),
                 note='KiCad lists at most about 500 unconnected items per report; counts are of listed items (pad ends), not of nets')
 
@@ -99,7 +99,7 @@ def stage_export(req, board: str, *, fresh: bool = True) -> dict:
         status = f'failed: {exc}'
     manifest = out / 'export-manifest.json'
     data = read(manifest) if manifest.exists() else {}
-    return dict(status=status, manifest=str(manifest.relative_to(ROOT)) if manifest.exists() else None,
+    return dict(status=status, manifest=rq.rel(manifest) if manifest.exists() else None,
                 commands=[(c['name'], c['exit_code']) for c in data.get('commands', [])], artifacts=len(data.get('artifacts', {})),
                 manifest_sha256=sha(manifest) if manifest.exists() else None)
 
@@ -132,7 +132,7 @@ print('netlist', row['passed'], sm['mismatches'], bm['mismatches'])
         return dict(passed=False, error=(completed.stdout + completed.stderr)[-1500:])
     row = read(out)
     return dict(passed=row['passed'], schematic_mismatches=row['schematic_vs_model']['mismatches'], board_mismatches=row['board_vs_model']['mismatches'],
-                duplicate_nodes=len(row['duplicate_nodes']), conflicting_pads=len(row['conflicting_pads']), file=str(out.relative_to(ROOT)), sha256=sha(out))
+                duplicate_nodes=len(row['duplicate_nodes']), conflicting_pads=len(row['conflicting_pads']), file=rq.rel(out), sha256=sha(out))
 
 
 def stage_quality(req, board: str, drc_manifest: str | None) -> dict:
@@ -147,7 +147,7 @@ def stage_quality(req, board: str, drc_manifest: str | None) -> dict:
     metrics = out / f'routing_quality_{board}.json'
     if metrics.exists():
         data = read(metrics)
-        result.update(file=str(metrics.relative_to(ROOT)), sha256=sha(metrics),
+        result.update(file=rq.rel(metrics), sha256=sha(metrics),
                       summary={k: data.get(k) for k in ('tracks', 'vias', 'arcs', 'routed_length_mm', 'bends_90', 'bends_45') if k in data})
         if 'board' in data and isinstance(data['board'], dict):
             result['board_totals'] = {k: data['board'].get(k) for k in ('tracks', 'vias', 'arcs', 'length_mm', 'bends_90', 'bends_45', 'bends_other') if k in data['board']}
@@ -212,11 +212,11 @@ def stage_layout(req, board: str) -> dict:
     args = [sys.executable, str(ROOT / 'automation/verification/check_sic_layout.py'), str(p['pcb']), '--spec', str(spec_path), '--model',
             str(rq.DESIGN / f'circuit_{board}.json'), '--output', str(out), '--label', board]
     completed = subprocess.run(args, capture_output=True, text=True, encoding='utf-8', errors='replace', cwd=str(ROOT), timeout=1800)
-    result = dict(exit_code=completed.returncode, log=(completed.stdout + completed.stderr)[-1200:], spec=str(spec_path.relative_to(ROOT)))
+    result = dict(exit_code=completed.returncode, log=(completed.stdout + completed.stderr)[-1200:], spec=rq.rel(spec_path))
     metrics = out / f'layout_metrics_{board}.json'
     if metrics.exists():
         data = read(metrics)
-        result.update(file=str(metrics.relative_to(ROOT)), sha256=sha(metrics), summary=data.get('summary'), warnings=data.get('warnings'))
+        result.update(file=rq.rel(metrics), sha256=sha(metrics), summary=data.get('summary'), warnings=data.get('warnings'))
     return result
 
 
@@ -241,7 +241,7 @@ def stage_islands(req, board: str) -> dict:
         return dict(passed=None, error=f'shapely unavailable: {exc}')
     data = read(target)
     counts = {n['net']: n['component_count'] for n in data['nets']}
-    return dict(passed=all(v == 1 for v in counts.values()), components=counts, file=str(target.relative_to(ROOT)), sha256=sha(target))
+    return dict(passed=all(v == 1 for v in counts.values()), components=counts, file=rq.rel(target), sha256=sha(target))
 
 
 def run(req, board: str, stages: list, fresh_export: bool = True) -> dict:
@@ -249,7 +249,7 @@ def run(req, board: str, stages: list, fresh_export: bool = True) -> dict:
     summary_path = p['verification'] / f'summary_{board}.json'
     summary = read(summary_path) if summary_path.exists() else {}
     summary.update(board=board, project=p['name'], generation=rq.GENERATION, updated_utc=datetime.now(timezone.utc).isoformat(),
-                   inputs={str(f.relative_to(ROOT)): sha(f) for f in [p['pcb'], p['sch']] if f.exists()},
+                   inputs={rq.rel(f): sha(f) for f in [p['pcb'], p['sch']] if f.exists()},
                    requirement_sha256={k: sha(v) for k, v in rq.requirement_files().items()})
     if 'erc' in stages:
         summary['erc'] = stage_erc(req, board)
@@ -269,7 +269,7 @@ def run(req, board: str, stages: list, fresh_export: bool = True) -> dict:
     if routing_report.exists():
         rep = read(routing_report)
         summary['routing'] = dict(tracks=rep.get('tracks'), vias=rep.get('vias'), zones=rep.get('zones'), unresolved=len(rep.get('unresolved', [])),
-                                  seconds=rep.get('wall_seconds'), file=str(routing_report.relative_to(ROOT)), sha256=sha(routing_report))
+                                  seconds=rep.get('wall_seconds'), file=rq.rel(routing_report), sha256=sha(routing_report))
     summary['scope'] = ('CAD evidence only: native ERC/DRC under the recorded rule set, export hashes, pad/net equality and geometric layout metrics. '
                         'No electrical, thermal, EMI, insulation or manufacturability qualification is established by these checks.')
     summary_path.parent.mkdir(parents=True, exist_ok=True)
