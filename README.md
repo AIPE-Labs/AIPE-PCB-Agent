@@ -43,14 +43,14 @@ KiCad 10 and the Python packages its interpreter needs; the pipeline's board sta
 
 ## Project Information
 
-- Version: 0.2.0 ([changelog](CHANGELOG.md))
+- Version: 0.2.1 ([changelog](CHANGELOG.md))
 - Status: Prototype. The three DAB-V1 boards are regenerated from their requirement files by CI on a clean Ubuntu
   runner with KiCad 10.0.8 (run of 2026-11-29: 37 / 37 / 49 minutes for primary / secondary / control): ERC 0, no DRC
   finding other than open connections, netlists equal, exports complete - and 26 / 23 / 61 connections still open.
   The power boards reproduce the workstation result of 2026-10-21 exactly; the control board's router is cut by its
   45-minute time box, so its result depends on machine speed (24 open on the workstation). These are routing
-  candidates, not finished boards; see [scope and limits](docs/scope-and-limits.md). SiC buck V3: two routed boards at
-  zero native ERC/DRC findings (recorded on a workstation, not regenerated in CI). No board has been fabricated.
+  candidates, not finished boards; see [scope and limits](docs/scope-and-limits.md). The SiC buck examples (V1 to V3) are archived outside the
+  working tree; their V3 boards recorded zero native ERC/DRC findings on a workstation and are not regenerated in CI. No board has been fabricated.
 - Developer: Fulong Li
 - Organisation: Spirit Connect / AIPE Labs
 - License: code - MIT ([LICENSE](LICENSE)); KiCad library data under `examples/*/libraries` - CC-BY-SA-4.0 with the
@@ -65,7 +65,8 @@ KiCad 10 and the Python packages its interpreter needs; the pipeline's board sta
 - DAB-V1: [example README](examples/dab-10kw/README.md), [architecture review](docs/dab-10kw/architecture-review.md),
   [review report](docs/dab-10kw/review-report.md), [routing remediation](docs/dab-10kw/routing-remediation.md)
 - SiC buck examples and milestone history (former README): [docs/history.md](docs/history.md),
-  [V3 package](examples/sic-buck-400v-200v-5kw-v3/README.md)
+  [V3 package](https://github.com/AIPE-Labs/AIPE-PCB-Agent/tree/0319547/examples/sic-buck-400v-200v-5kw-v3)
+  (archived, see [docs/history](docs/history/README.md))
 - [Host environment](docs/environment.md), [installation plan](docs/installation-plan.md),
   [CI tests](.github/workflows/tests.yml),
   [CI board generation](.github/workflows/dab-boards.yml), [task briefs of each generation](docs/history/README.md)
