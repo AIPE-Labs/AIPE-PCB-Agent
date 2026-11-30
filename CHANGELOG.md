@@ -7,8 +7,8 @@
 
 ### Removed
 - From the working tree, not from history: the generated outputs of the buck examples (`examples/buck-48v-24v-1kw`,
-  `examples/sic-buck-400v-200v-5kw`, `examples/sic-buck-400v-200v-5kw-v3`), about 140 MB. The input and record files
-  the test suite reads stay (about 22 MB). `docs/history/README.md` gives the commit that holds everything and the command that
+  `examples/sic-buck-400v-200v-5kw`, `examples/sic-buck-400v-200v-5kw-v3`), about 130 MB. The input and record files
+  the test suite reads stay (about 30 MB). `docs/history/README.md` gives the commit that holds everything and the command that
   brings a directory back.
 
 ## 0.2.0 - 2026-11-29
