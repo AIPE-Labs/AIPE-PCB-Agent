@@ -32,8 +32,8 @@ frozen copies; to re-run them, check out commit `b0e0710`.
 ## Buck-converter examples (V1, V2 / V2.1 / V2.2, V3)
 
 Since version 0.2.1 the working tree keeps only the files of these examples that the test suite reads (requirement
-inputs, design and verification records, the two V2.1 boards, the V1 board and schematic sheets, six V2 baseline
-files): about 22 MB instead of 163 MB. The V3 example (`examples/sic-buck-400v-200v-5kw-v3`) is no longer in the tree at all. The last commit that
+inputs, design and verification records, the complete V2.1 KiCad projects, the V1 board and schematic sheets, six V2 baseline
+files): about 30 MB instead of 163 MB. The V3 example (`examples/sic-buck-400v-200v-5kw-v3`) is no longer in the tree at all. The last commit that
 holds all three complete is `0319547` (tag `v0.2.0`).
 
 - Browse: <https://github.com/AIPE-Labs/AIPE-PCB-Agent/tree/v0.2.0/examples>
