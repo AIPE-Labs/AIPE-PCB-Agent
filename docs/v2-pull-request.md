@@ -333,7 +333,7 @@ without human engineering review. The full register is EX `verification/known_is
   one board) with 0 unresolved connections; file hashes differ through uuids and
   timestamps only. Byte-identical files across KiCad or module versions are not promised.
 - The release was frozen after the reports were finalised: `automation/scripts/freeze_v2.py`
-  (verifier re-run first) wrote `examples/sic-buck-400v-200v-5kw/releases/v2/` (868 files, `SHA256SUMS.json` with `source_commit` `f72052fb53aa70163fad21294c36379d3921aec0`, label "AI-GENERATED ENGINEERING PROTOTYPE V2 - HUMAN REVIEW REQUIRED", created 2026-10-11T07:10 UTC) and `releases/v2-review-package.zip` (32,070,559 bytes). The snapshot must never be edited;
+  (verifier re-run first) wrote `examples/sic-buck-400v-200v-5kw/releases/v2/` (868 files, `SHA256SUMS.json` with `source_commit` `99fe9aeaa12b10a4dfdb089a11747fc70936dc4e`, label "AI-GENERATED ENGINEERING PROTOTYPE V2 - HUMAN REVIEW REQUIRED", created 2026-10-11T07:10 UTC) and `releases/v2-review-package.zip` (32,070,559 bytes). The snapshot must never be edited;
   `docs/status-v2.md` records the freeze and the GitHub hand-off.
 
 ## How to review and reproduce
@@ -358,7 +358,7 @@ documentation and tooling), `review/knowledge_utilisation_report.md`,
 the real generator options and the caveats (regeneration writes new placement /
 routing-progress files and a new DRC manifest into the example; shared-router change;
 floorplan-candidate amendment) are in `docs/reproduce-v2.md`. The frozen snapshot is EX
-`releases/v2/` (`README.md`, `SHA256SUMS.json`, 868 files, source commit `f72052f`) with the
+`releases/v2/` (`README.md`, `SHA256SUMS.json`, 868 files, source commit `99fe9ae`) with the
 portable `releases/v2-review-package.zip`; the example directory on this branch is the same
 content plus the refreshed `review/v1_v2_comparison.*`. Nothing here authorises
 fabrication, purchase or energisation.

@@ -13,7 +13,7 @@ the installation plan.
 
 Work in `FulongLi/AIPE-PCB-Agent`, branch `codex/v1-buck-1kw`; preserve existing
 content. Do not fork or create another repository to bypass missing write access.
-The initial remote commit is `c08c1494f5ea9def80efa3f1cbfaac64defdba4a`.
+The initial remote commit is `3c756d88e668b83dad2b6ef226c337023d9f0ba2`.
 
 The original task defines scope and outputs. Progress is tracked in
 `docs/status.md`. Missing tools and permission failures must be described as

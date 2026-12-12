@@ -63,7 +63,7 @@ def prepare():
 def freeze():
     path=EXAMPLE/'review/package_manifest.json'
     files={p.relative_to(EXAMPLE).as_posix():dict(bytes=p.stat().st_size,sha256=sha(p)) for p in sorted(EXAMPLE.rglob('*')) if p.is_file() and p!=path and not p.name.endswith(('.lck','.kicad_prl'))}
-    path.write_text(json.dumps(dict(baseline_commit='20e96fdfa5ea76649daa416ee70b7ea7798a319d',
+    path.write_text(json.dumps(dict(baseline_commit='aa00af1e0be2f9a430c4a2953f55e146dfde30dc',
         status='ENGINEERING PROTOTYPE REVIEW; RELEASE BLOCKED; NO HARDWARE QUALIFICATION',
         manifest_excludes='This manifest itself; lock/local GUI preference files',files=files),indent=2)+'\n')
     print('Frozen files',len(files))

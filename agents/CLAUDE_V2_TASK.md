@@ -8,7 +8,7 @@ V1 run, as the task requires.
 Constraints carried over from V1 and from the task:
 
 - Work in `FulongLi/AIPE-PCB-Agent` on branch `feat/sic-buck-5kw-v2`, created
-  from `upstream/main` (commit 6ec5977, which already contains the merged V1 and
+  from `upstream/main` (commit 3db13b7, which already contains the merged V1 and
   the Engineering Knowledge System V0).
 - The authenticated account (MrCoconut616) has read access to the upstream
   repository and administers the fork `MrCoconut616/AIPE-PCB-Agent`, from which

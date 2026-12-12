@@ -65,7 +65,7 @@ KiCad 10 and the Python packages its interpreter needs; the pipeline's board sta
 - DAB-V1: [example README](examples/dab-10kw/README.md), [architecture review](docs/dab-10kw/architecture-review.md),
   [review report](docs/dab-10kw/review-report.md), [routing remediation](docs/dab-10kw/routing-remediation.md)
 - SiC buck examples and milestone history (former README): [docs/history.md](docs/history.md),
-  [V3 package](https://github.com/AIPE-Labs/AIPE-PCB-Agent/tree/0319547/examples/sic-buck-400v-200v-5kw-v3)
+  [V3 package](https://github.com/AIPE-Labs/AIPE-PCB-Agent/tree/24fbfee/examples/sic-buck-400v-200v-5kw-v3)
   (archived, see [docs/history](docs/history/README.md))
 - [Host environment](docs/environment.md), [installation plan](docs/installation-plan.md),
   [CI tests](.github/workflows/tests.yml),
