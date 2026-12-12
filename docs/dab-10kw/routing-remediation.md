@@ -1,7 +1,7 @@
 # DAB-V1 routing remediation (2026-10-21) - root causes and fixes
 
 **Status: engineering prototype review material. AI-generated, human review required.** This note records why the
-first routing pass of the three DAB-V1 boards (commit `641d478`, PR #7) left DRC errors and open connections, what in
+first routing pass of the three DAB-V1 boards (commit `a6d9389`, PR #7) left DRC errors and open connections, what in
 the generator caused each failure class, and what was changed. Every statement about the boards is backed by a native
 `kicad-cli` report or a router report under `examples/dab-10kw/`; nothing here is a qualification of the design.
 
@@ -29,7 +29,7 @@ cover tracks, correctly.
 *Cause.* Stub width (generator constant), not a rule problem.
 
 *Fix.* `floorplan.copper_plan` writes the stubs at 0.3 mm (3.3 + 0.9 - 0.15 = 4.05 mm). The fix was already in the
-generator at `641d478` but the boards had not been regenerated with it.
+generator at `a6d9389` but the boards had not been regenerated with it.
 
 ### 2.2 Two `hole_clearance` errors at the VEEA net ties (both boards)
 
@@ -38,7 +38,7 @@ footprint at `(95.75, 66.75)`); KiCad measures the drill against the tie's bridg
 
 *Cause.* Two gaps in the router's occupancy model (`automation/kicad_tools/grid_router.py`): footprint copper graphics
 are not pads and were never registered, and a net may place a via on its own SMD land (via-in-pad), which the pad
-halo permits because the land carries the net's own code. The 2.6 x 2.0 mm keep-out written at `641d478` as a fix
+halo permits because the land carries the net's own code. The 2.6 x 2.0 mm keep-out written at `a6d9389` as a fix
 would also have blocked the tracks that must reach the tie's pads (it was never run).
 
 *Fix.* `Router._register_pads` now registers every footprint copper graphic as a via and drill exclusion
@@ -206,7 +206,7 @@ lane ends per turning direction, or a staggered via field beyond the band), not 
 
 | Run | Change set | primary open / DRC errors | secondary open / DRC errors | control open |
 |---|---|---|---|---|
-| main 2de2ae5 | - | 79 / 22 | 80 / 2 | not routed (499 unconnected) |
+| main 03e4f19 | - | 79 / 22 | 80 / 2 | not routed (499 unconnected) |
 | 1 | 2.1-2.9 (stubs, net tie, rows, stranded ground, 0.6 mm gap, planes, budget) | 78 / 0 | 75 / 0 | 49 |
 | 2 | 2.10 (exit lanes, fan-out band 3.0 mm, wide-first, 0.5 mm module rails, no-via-in-pad off) | 29 / 0 | 24 / 0 | 22 (budget) |
 | 3 | ground pins of coarse rows on the via escape, pour-net pads not skipped, stranded ground stubs, 800k nodes | 26 / 0 | 23 / 0 | 24 (budget reached) |

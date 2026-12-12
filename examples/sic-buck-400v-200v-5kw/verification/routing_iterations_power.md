@@ -548,7 +548,7 @@ scratchpad (`c2/before/`) and are referenced by sha256 in `optimisation_before_a
 
 **AI-GENERATED ENGINEERING PROTOTYPE - V2.1 - HUMAN REVIEW REQUIRED.** Scope of this round (task11102026.txt, Tasks 1, 2, 6-8): the same
 placement, net rules, regions, keep-outs, pours and via groups as the frozen V2 board (`releases/v2`, read-only); only the router geometry
-changes through the `grid_router` plan key `style` (8-direction search / octilinear simplification / tangent arcs, V2.1 core at HEAD fa8c482).
+changes through the `grid_router` plan key `style` (8-direction search / octilinear simplification / tangent arcs, V2.1 core at HEAD 74f0189).
 The schematics were regenerated in the wired V2.1 style before this round, so the board had to be regenerated for `--schematic-parity`.
 Only `run_check` manifests under `verification/drc/` written for the repository board count as verification; the scratch builds below are
 candidate comparisons (their DRC runs live under `%TEMP%` project copies and are quoted as numbers only).

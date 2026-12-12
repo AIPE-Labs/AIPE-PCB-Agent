@@ -1,5 +1,24 @@
 # Changelog
 
+## History rewritten - 2026-12-10
+
+The history of this repository was rewritten once to remove a personal file-system path. No version number changes.
+
+- What changed: in recorded absolute paths, the account segment of a Windows user-profile path is now the word
+  `user` (288 occurrences in 73 file versions over the whole history). The rest of each path is unchanged.
+- Recorded checksums: where a file changed in this way and its SHA-256 was recorded elsewhere in the repository, the
+  recorded string was replaced by the SHA-256 of the rewritten file (31 digests in full form, 21 in the shortened form
+  of `docs/dab-10kw/review-report.md`), so that records still match their files at every release. No other value,
+  measurement or result changed; code is unchanged.
+- Commit ids: all 91 commits have new ids. `docs/history-rewrite-2026-12-commit-map.txt` lists old and new id of each;
+  commit ids quoted in documents and code (192 references in 25 files) were translated with it.
+- `main`: `2d2f539e2bf4c0e3d98a116f4f208ad29ea43942` became `45fc0250dd6c55c2c4b0c2b8db7a801e818fe46f`.
+- Tag and release `v0.2.1` were recreated on that commit, which is the equivalent of the one they pointed at.
+- Tag and release `v0.2.0` were removed on the owner's decision and not recreated. The commit they pointed at,
+  `031954746c0a5fdb0ead3544a80288a86f82c0fc`, is in the history of `main` as
+  `24fbfeeaa0acd66eef4a2ff6ce05de965b09d7c0`.
+- Clones and forks made before 2026-12-10 hold the old history and cannot be fast-forwarded; clone again.
+
 ## 0.2.1 - 2026-11-30
 
 ### Fixed
@@ -37,7 +56,7 @@ First release from the AIPE-Labs organisation.
 
 ### Removed
 - From the working tree, not from history: the frozen `examples/*/releases/` copies with their review-package
-  archives and every whole-board `board.step` export (about 590 MB). They remain at commit `b0e0710`.
+  archives and every whole-board `board.step` export (about 590 MB). They remain at commit `7bbce1d`.
 - Two tests that could only guard those copies or skip.
 
 ## 0.1.0 - 2026-10-21

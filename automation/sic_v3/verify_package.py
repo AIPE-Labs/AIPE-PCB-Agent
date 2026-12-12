@@ -78,7 +78,7 @@ def evidence():
     p=EXAMPLE/'verification/regression/knowledge.log';record(p);check('knowledge_schema', 'RESULT: PASS' in p.read_text(), '19 older component cache checks skipped; not a fresh part-number certification')
     p=EXAMPLE/'verification/engineering_checks/visual_review.json';v=read(p);record(p)
     check('visual_review_current',v['reviewed'] and all(sha(EXAMPLE/a)==h for a,h in v['files'].items()))
-    historical=['examples/buck-48v-24v-1kw','examples/sic-buck-400v-200v-5kw'];baseline='20e96fdfa5ea76649daa416ee70b7ea7798a319d'
+    historical=['examples/buck-48v-24v-1kw','examples/sic-buck-400v-200v-5kw'];baseline='aa00af1e0be2f9a430c4a2953f55e146dfde30dc'
     changed=subprocess.check_output(['git','diff','--name-only',baseline,'--',*historical],text=True).strip()
     check('historical_designs_unchanged',not changed,changed)
     report=dict(status='CAD_AND_REVIEW_EVIDENCE_VERIFIED' if not findings else 'FAILED',hardware_status='HARDWARE VALIDATION PENDING; RELEASE BLOCKED',

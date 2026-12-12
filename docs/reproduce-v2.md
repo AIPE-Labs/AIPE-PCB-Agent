@@ -181,7 +181,7 @@ python -m automation.scripts.freeze_v2
 ```
 
 `freeze_v2` runs `verify_sic_buck` first and refuses to freeze when it fails. It was run
-on 2026-10-11 from commit `f72052f` and wrote `releases/v2/` (868 files, `README.md`,
+on 2026-10-11 from commit `99fe9ae` and wrote `releases/v2/` (868 files, `README.md`,
 `SHA256SUMS.json`) plus `releases/v2-review-package.zip`; the snapshot must never be edited.
 Running the command again fails on purpose (`releases/v2` already exists); a later reviewed
 generation gets its own snapshot.
@@ -307,7 +307,7 @@ current-capacity claim.
 
 The same inputs reproduce the copper and the zones, not the file bytes. Power: a `--style none`
 regeneration reproduced the frozen V2 quality totals exactly, and the default style only rewrites
-the final geometry of that search. Control: since commit `7f93a61` the stage-2 corridor zones are
+the final geometry of that search. Control: since commit `a83b072` the stage-2 corridor zones are
 sorted (`corridor_sort_key`) before their priorities are assigned and every zone gets a
 deterministic KIID (`zone_identity`); the repository board and an independent second full build
 have identical zone tables (20 zones: priorities, outlines, filled areas, KIIDs), identical tracks,
@@ -328,5 +328,5 @@ python -m automation.scripts.freeze_release --version v2.1
 fails; it writes `releases/v2.1/` (`README.md` with the V2.1 label, `SHA256SUMS.json` with the
 source commit, every example folder without the full-length waveforms) and
 `releases/v2.1-review-package.zip`, and refuses to run when the snapshot already exists. The V2.1
-freeze was run on 2026-10-12 from commit `4f533ac` (1015 files); running the command again fails on
+freeze was run on 2026-10-12 from commit `8f9006f` (1015 files); running the command again fails on
 purpose, and a later reviewed generation gets its own snapshot (`docs/status-v2.1.md`).
