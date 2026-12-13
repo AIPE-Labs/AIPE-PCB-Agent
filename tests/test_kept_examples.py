@@ -1,4 +1,5 @@
 """The files kept from the two older buck examples match their stored manifest; the V3 scripts explain the archive."""
+import json
 import os
 import subprocess
 import sys
@@ -22,7 +23,8 @@ class KeptExamplesTests(unittest.TestCase):
                          'deliberate run python -m automation.verification.kept_examples --write and say so in the changelog')
 
     def test_the_comparison_notices_a_change_an_addition_and_a_removal(self):
-        files = kept_examples.current()
+        # start from the manifest itself, not from the working tree, so that the result depends on nothing but the three edits
+        files = json.loads(kept_examples.MANIFEST.read_text(encoding='utf-8'))['files']
         first, second = sorted(files)[:2]
         altered = dict(files)
         altered[first] = dict(bytes=files[first]['bytes'] + 1, sha256='0' * 64)
