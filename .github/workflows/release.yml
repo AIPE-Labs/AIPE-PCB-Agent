@@ -1,0 +1,58 @@
+name: Release
+
+# Publishes a release without manual steps: after the Tests workflow has succeeded for a push to main, if the version
+# in pyproject.toml has no tag v<version> yet and CHANGELOG.md has a section for it, the lightweight tag is created at
+# the tested commit together with a GitHub Release whose notes are that changelog section. Nothing happens when the
+# tag already exists or the changelog has no section for the version. A tag is never moved or deleted here.
+#
+# What it waits for: the Tests workflow only (host tests, KiCad native tests where a skip is a failure, manifest
+# validation, quickstart from the wheel). The DAB boards workflow does not run on a push to main; it runs on every pull
+# request that touches the generators, so a generator change has passed it before it can reach main.
+on:
+  workflow_run:
+    workflows: ["Tests"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - name: Tag and release the version if it is new
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          version=$(sed -n 's/^version = "\(.*\)"$/\1/p' pyproject.toml)
+          if [ -z "$version" ]; then echo "::error::no version found in pyproject.toml"; exit 1; fi
+          tag="v$version"
+          if git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null; then
+            echo "Tag $tag already exists: nothing to do." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          # The changelog section: from the heading "## <version>" up to the next "## " heading.
+          awk -v v="$version" '
+            /^## / { if (found) exit; if ($2 == v) { found = 1; next } }
+            found { print }
+          ' CHANGELOG.md > release-notes.md
+          if ! grep -q '[^[:space:]]' release-notes.md; then
+            echo "CHANGELOG.md has no section for $version: not releasing." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          gh release create "$tag" --target "$SHA" --title "$tag" --notes-file release-notes.md
+          echo "Released $tag at $SHA." | tee -a "$GITHUB_STEP_SUMMARY"

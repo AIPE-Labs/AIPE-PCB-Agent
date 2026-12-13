@@ -21,6 +21,9 @@ ROOT = Path(__file__).resolve().parents[2]
 # example unless AIPE_DAB_PROJECT_DIR names another directory, which is how a run outside the repository (for
 # instance an AIPE-Workflows run with its own device selection, see automation/dab_v1/selection.py) gets its own boards.
 PROJECT_DIR_ENV = 'AIPE_DAB_PROJECT_DIR'
+# Copy of the example's requirement files shipped inside the package (kept identical by tests/test_cli.py), so that an
+# installed wheel can load, check and hand out a requirement set without a checkout of the repository.
+TEMPLATE = Path(__file__).resolve().parent / 'template'
 EXAMPLE = Path(os.environ[PROJECT_DIR_ENV]).expanduser().resolve() if os.environ.get(PROJECT_DIR_ENV) else ROOT / 'examples/dab-10kw'
 REQUIREMENTS = EXAMPLE / 'requirements'
 DESIGN = EXAMPLE / 'design'

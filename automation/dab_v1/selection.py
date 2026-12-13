@@ -112,7 +112,10 @@ def from_workflows(envelope: dict) -> dict:
 def prepare_project(project_dir: Path, selection: dict, template: Path | None = None) -> Path:
     """Copy the requirement files into ``project_dir/requirements`` and write selection.json; validates by loading."""
     from automation.dab_v1 import requirements as rq
-    template = Path(template) if template else rq.ROOT / 'examples/dab-10kw/requirements'
+    if template is None:
+        example = rq.ROOT / 'examples/dab-10kw/requirements'
+        template = example if example.is_dir() else rq.TEMPLATE  # an installed wheel has no examples/: use the packaged copy
+    template = Path(template)
     target = Path(project_dir) / 'requirements'
     target.mkdir(parents=True, exist_ok=True)
     for path in sorted(template.iterdir()):

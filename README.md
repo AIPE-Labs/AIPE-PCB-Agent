@@ -22,9 +22,26 @@ review: nothing has been fabricated, energised or measured.
 
 ## Installation
 
+To try it (no KiCad, no clone needed):
+
 ```text
-python -m pip install -e ".[test]"          # Python 3.10+; numpy, PyYAML, Shapely, pytest
-python -m automation.setup.detect_kicad    # locates an installed KiCad 10 (kicad-cli and its Python); installs nothing
+python -m pip install "aipe-pcb-agent @ git+https://github.com/AIPE-Labs/AIPE-PCB-Agent@v0.3.0"
+aipe-pcb self-test      # 22 checks of the pure-Python parts; says what it does not show
+aipe-pcb describe       # every command, and whether it needs a clone or KiCad, as JSON
+aipe-pcb doctor         # what is installed here
+```
+
+The wheel installs one top-level Python package named `automation` (import `automation.dab_v1`, ...). The name is
+generic, so use an environment of its own: another distribution that also provides `automation` would collide with it.
+
+To generate boards you need a clone of this repository and KiCad 10; the wheel carries the code and the DAB
+requirement files, not `examples/`, `knowledge/` or the tests:
+
+```text
+git clone https://github.com/AIPE-Labs/AIPE-PCB-Agent && cd AIPE-PCB-Agent
+python -m pip install -e ".[test]"          # Python 3.10+; numpy, PyYAML, Shapely, SciPy, jsonschema, pytest
+bash automation/setup/install_kicad_ubuntu.sh   # Ubuntu 24.04; elsewhere install KiCad 10 yourself
+aipe-pcb doctor --require-kicad             # exit 0 when KiCad 10 is found
 ```
 
 ## Usage
@@ -33,18 +50,19 @@ python -m automation.setup.detect_kicad    # locates an installed KiCad 10 (kica
 python -m pytest -q
 python -m automation.knowledge.query "recommended layout practices for an isolated SiC gate driver"
 python -m automation.dab_v1.pipeline --board primary-power --time-budget 2700
-python -m automation.dab_v1.selection --from-workflows <envelope.json> --project-dir <dir>   # boards for a run's devices
+aipe-pcb new-project --project-dir <dir> --from-workflows <envelope.json>   # requirement set with a run's devices
+AIPE_DAB_PROJECT_DIR=<dir> python -m automation.dab_v1.pipeline --board primary-power   # boards for that set
 ```
 
 Without KiCad the KiCad-dependent tests skip and say so; CI also runs the whole suite on a runner with KiCad 10, where a
-skip is a failure (`AIPE_REQUIRE_KICAD=1`). On Ubuntu 24.04 `bash automation/setup/install_kicad_ubuntu.sh` installs
-KiCad 10 and the Python packages its interpreter needs; the pipeline's board stages need KiCad 10.
-`--time-budget` time-boxes the router: unrouted nets are reported, the board is still saved and verified.
+skip is a failure (`AIPE_REQUIRE_KICAD=1`). `--time-budget` time-boxes the router: unrouted nets are reported, the
+board is still saved and verified.
 
 ## Project Information
 
-- Version: 0.2.1 ([changelog](CHANGELOG.md))
-- Status: Prototype. The three DAB-V1 boards are regenerated from their requirement files by CI on a clean Ubuntu
+- Version: 0.3.0 ([changelog](CHANGELOG.md))
+- Status: experimental prototype - commands, file formats and capability ids may change between releases without a
+  migration note. The three DAB-V1 boards are regenerated from their requirement files by CI on a clean Ubuntu
   runner with KiCad 10.0.8 (run of 2026-11-29: 37 / 37 / 49 minutes for primary / secondary / control): ERC 0, no DRC
   finding other than open connections, netlists equal, exports complete - and 26 / 23 / 61 connections still open.
   The power boards reproduce the workstation result of 2026-10-21 exactly; the control board's router is cut by its
@@ -69,4 +87,4 @@ KiCad 10 and the Python packages its interpreter needs; the pipeline's board sta
   (archived, see [docs/history](docs/history/README.md))
 - [Host environment](docs/environment.md), [installation plan](docs/installation-plan.md),
   [CI tests](.github/workflows/tests.yml),
-  [CI board generation](.github/workflows/dab-boards.yml), [task briefs of each generation](docs/history/README.md)
+  [CI board generation](.github/workflows/dab-boards.yml), [automatic release](.github/workflows/release.yml), [task briefs of each generation](docs/history/README.md)
