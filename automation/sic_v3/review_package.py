@@ -1,6 +1,8 @@
 """Assemble V3 review copies, render native PDFs, and hash the final package.
 
 Rendering is a QA aid; visual review is still required. Never calls a router.
+
+Exit code 3: the V3 example is not in the working tree (archived in 0.2.1; the message says how to restore it).
 """
 import argparse, hashlib, json, shutil, subprocess
 from pathlib import Path
@@ -70,4 +72,6 @@ def freeze():
 
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('stage',choices=['render','prepare','freeze']);a=p.parse_args();globals()[a.stage]()
+    from automation.sic_v3.archived import require_example
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('stage',choices=['render','prepare','freeze']);a=p.parse_args()
+    require_example(EXAMPLE);globals()[a.stage]()

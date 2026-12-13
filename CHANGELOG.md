@@ -1,5 +1,28 @@
 # Changelog
 
+## Unreleased
+
+Maintenance on `main`; no version change, so nothing is released by merging it.
+
+### Fixed
+- `python -m automation.sic_v3.verify_package` and `review_package` no longer fail at their first file read when the V3
+  example is not in the working tree. They say that it was archived in 0.2.1, name the commit that holds it and the
+  command that restores it, and exit with code 3.
+- The check `historical_designs_unchanged` of the V3 package verification compared the two older buck examples with a
+  baseline commit by `git diff`, which lists every file archived in 0.2.1 as changed. It now compares the files kept
+  from those examples with a stored manifest, `examples/kept-buck-files.sha256.json` (341 files with size and
+  SHA-256). Between 0.2.1 and this change the check could not pass, for a reason unrelated to the designs.
+
+### Added
+- `python -m automation.verification.kept_examples`: compares the kept files with the manifest (exit 0 unchanged,
+  1 changed); `--write` rewrites the manifest after a deliberate change. A test in the normal suite fails when a kept
+  file is changed, added or removed without the manifest.
+
+### Changed
+- `aipe.yaml`: `type` is `tool` instead of `agent`. The repository is a set of deterministic generators with a command
+  line; no part of it acts on its own. The Registry reads manifests at release tags, so its index shows the new type
+  from the next release.
+
 ## 0.3.0 - 2026-12-13
 
 ### Added
