@@ -51,6 +51,10 @@ longer exists, the commit is in the history of `main`).
 Commit ids quoted in this repository were translated when the history was rewritten in December 2026; an id from
 before that date is translated by `docs/history-rewrite-2026-12-commit-map.txt` (old id, new id).
 
+The files kept from the two older examples are listed with their SHA-256 in `examples/kept-buck-files.sha256.json`
+and checked by a test. The V3 package scripts (`automation/sic_v3/verify_package.py`, `review_package.py`) stop with
+exit code 3 and this restore command while the V3 directory is absent.
+
 The generators of these examples (`automation/sic_v3`, `automation/kicad_tools/generate_sic_*`, `route_buck.py` and
 the scripts under `automation/scripts`) remain; regenerating or re-verifying an example needs its directory restored
 as above.

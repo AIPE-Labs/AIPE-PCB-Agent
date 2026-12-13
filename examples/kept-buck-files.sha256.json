@@ -1,0 +1,1373 @@
+{
+ "note": "Files kept from the two older buck examples after their generated outputs were archived in 0.2.1. Checked by tests/test_kept_examples.py; rewrite with python -m automation.verification.kept_examples --write only for a deliberate change, and say so in the changelog.",
+ "directories": [
+  "examples/buck-48v-24v-1kw",
+  "examples/sic-buck-400v-200v-5kw"
+ ],
+ "files": {
+  "examples/buck-48v-24v-1kw/components/bom.csv": {
+   "bytes": 38149,
+   "sha256": "22c13a116e426270215c01cc677eabdf1c4146544776b5d08eef65492235f8cb"
+  },
+  "examples/buck-48v-24v-1kw/components/component_selection.csv": {
+   "bytes": 122888,
+   "sha256": "b8e85156e9dbf93e7dac8c0d33ccb7043cf5f1203cac65b1b24fec45ce76abaf"
+  },
+  "examples/buck-48v-24v-1kw/design/architecture.md": {
+   "bytes": 2509,
+   "sha256": "c324f5ffbebe5b2577fe5c7d849194712def4e8d887f6100884fec92785123fb"
+  },
+  "examples/buck-48v-24v-1kw/design/assumptions.md": {
+   "bytes": 2204,
+   "sha256": "e2a12fdb103ba32ba3986c867c49739bcdb164c8d9f124ec6945bc1f67d708f7"
+  },
+  "examples/buck-48v-24v-1kw/design/board_geometry.json": {
+   "bytes": 278409,
+   "sha256": "7c39dfe73aa8da2de529c8891d9e86236e2bef72475f9469c7f2accf66635064"
+  },
+  "examples/buck-48v-24v-1kw/design/calculations.json": {
+   "bytes": 3191,
+   "sha256": "a32bb7cd20063400711a0cdd51d69a8fd01ffaa2023b0473974650c137a9369d"
+  },
+  "examples/buck-48v-24v-1kw/design/calculations.md": {
+   "bytes": 5345,
+   "sha256": "0b061a6962a10fbac4209207f4cea92e70a4dca059fd8316df499993aad99923"
+  },
+  "examples/buck-48v-24v-1kw/design/circuit.json": {
+   "bytes": 156537,
+   "sha256": "df26e80fbdcd87e3c168fbf827a87f9bf027317d07b6b31dd29460dbdc522664"
+  },
+  "examples/buck-48v-24v-1kw/design/firmware_interface.md": {
+   "bytes": 3440,
+   "sha256": "c56dab5bc476540ec2aed66008be8093375cdb99b2fc85a07f3b39f4c2a46323"
+  },
+  "examples/buck-48v-24v-1kw/design/pcb_stackup.md": {
+   "bytes": 4290,
+   "sha256": "877563e928c060cfe307f5ddc755c2dd79ec869f1581b93ccfdd9946772550b4"
+  },
+  "examples/buck-48v-24v-1kw/design/placement.json": {
+   "bytes": 39043,
+   "sha256": "eb24e52d1bf3c2c9ec9904a70591390bc554d01d7b6f3931770ae0e950e8f95b"
+  },
+  "examples/buck-48v-24v-1kw/design/schematic_mapping.json": {
+   "bytes": 62513,
+   "sha256": "b6e7ebe041bf4a083f1c0ba84214a26e06b92da49b3eaec250a1fa86300a2b3c"
+  },
+  "examples/buck-48v-24v-1kw/design/thermal_estimate.md": {
+   "bytes": 2066,
+   "sha256": "12c1bdd60e3e92c598aaf8f4ba20f04778b995306bd6951d33d6c928b6557445"
+  },
+  "examples/buck-48v-24v-1kw/input/requirements.yaml": {
+   "bytes": 1190,
+   "sha256": "85e312e1493ca4ac697c86aa2d2dc424a64994ad5e1341fc5115992303f9e362"
+  },
+  "examples/buck-48v-24v-1kw/kicad/01_power.kicad_sch": {
+   "bytes": 73088,
+   "sha256": "8f4eb1cdeacbf02461292139ed5dd4c169a616c078651bbf4b9aa06736e52e9c"
+  },
+  "examples/buck-48v-24v-1kw/kicad/02_capacitors.kicad_sch": {
+   "bytes": 58266,
+   "sha256": "3f7def24dc45ef006ec23fadefc9c3de93f4ea8ca9bee960c6ed075c3a224683"
+  },
+  "examples/buck-48v-24v-1kw/kicad/03_gate.kicad_sch": {
+   "bytes": 45184,
+   "sha256": "5eaecc1bf9a6a7b1a5d890289d04c99cd94a5641edc078f76667f05dceac7029"
+  },
+  "examples/buck-48v-24v-1kw/kicad/04_aux12.kicad_sch": {
+   "bytes": 43144,
+   "sha256": "c2fdae50cc0bf0e104ccec9329158e8ef3bd49bdf4425f9847d3aa171be17412"
+  },
+  "examples/buck-48v-24v-1kw/kicad/05_aux5.kicad_sch": {
+   "bytes": 37815,
+   "sha256": "64ac6fcf2535e6d2562a24f8804b4269daf8b961a9f19fc2fb49bba67e1bd4d5"
+  },
+  "examples/buck-48v-24v-1kw/kicad/06_dsp_supplies.kicad_sch": {
+   "bytes": 73720,
+   "sha256": "c7f2be10c9bd0c84169404aef1dc530c45935aa45a04b830016acaf73498478f"
+  },
+  "examples/buck-48v-24v-1kw/kicad/07_sensing.kicad_sch": {
+   "bytes": 93711,
+   "sha256": "c4bbb7270572e0cece8e32a7f4b0ffa582229c25b92f2a368b7ceed701a295ff"
+  },
+  "examples/buck-48v-24v-1kw/kicad/08_protection.kicad_sch": {
+   "bytes": 60159,
+   "sha256": "9a2db229e352c5dce23714b8e6ac4b853da6f733432142709e7e0d3cddea1a3b"
+  },
+  "examples/buck-48v-24v-1kw/kicad/09_pwm_logic.kicad_sch": {
+   "bytes": 44718,
+   "sha256": "223b3eccf34da3d6e562630bb7fa1aaa247bc3c28d371729d080ff3aa85b830a"
+  },
+  "examples/buck-48v-24v-1kw/kicad/10_dsp.kicad_sch": {
+   "bytes": 90591,
+   "sha256": "10d1dfe13658b8b21967c8a63baa72d7f00e6c9120d0b6b7a842bfa9b11f17bf"
+  },
+  "examples/buck-48v-24v-1kw/kicad/11_dsp_decoupling.kicad_sch": {
+   "bytes": 82197,
+   "sha256": "e3e4c3fe6e4ef55d6f68361740a6ddbb288c4e992e708450f1cbb647941ee2a0"
+  },
+  "examples/buck-48v-24v-1kw/kicad/12_clock_debug.kicad_sch": {
+   "bytes": 59969,
+   "sha256": "fbaab5cc49eeb018028996565500391ad91a9e095004e774cda8e6d520c50cad"
+  },
+  "examples/buck-48v-24v-1kw/kicad/13_testpoints.kicad_sch": {
+   "bytes": 40297,
+   "sha256": "13a093779661d49d09d7f3e0425620f82d4a02ec4b13155c87b46177a56d228a"
+  },
+  "examples/buck-48v-24v-1kw/kicad/AIPE_Buck_1kW.kicad_pcb": {
+   "bytes": 6873881,
+   "sha256": "5ac2cb8532db2e5cccb6f8fa55e87f39cc7cd716d2be9cacb192924f9edefe75"
+  },
+  "examples/buck-48v-24v-1kw/kicad/AIPE_Buck_1kW.kicad_pro": {
+   "bytes": 9629,
+   "sha256": "66515270732465c877d54488f8d8eb474a9810e9c06b2dbdb0d9c9162b7786cc"
+  },
+  "examples/buck-48v-24v-1kw/kicad/AIPE_Buck_1kW.kicad_sch": {
+   "bytes": 8335,
+   "sha256": "836a6bde35b302baa4395de7441bd7700c98124fa0b229bcffdcff347fb76635"
+  },
+  "examples/buck-48v-24v-1kw/manufacturing/export-manifest.json": {
+   "bytes": 19746,
+   "sha256": "2bb6d3a2385bea9c451180a6c0e7099d995c7ba6ce2caa74be5defd09e1e7a87"
+  },
+  "examples/buck-48v-24v-1kw/review/design_report.md": {
+   "bytes": 9138,
+   "sha256": "4cf255d32268b5ce51ff1721f19152b00f279b012f990ddd8aeba01f7946b518"
+  },
+  "examples/buck-48v-24v-1kw/review/known_issues.md": {
+   "bytes": 3679,
+   "sha256": "61cc2db47ac76bd70656e4d6e424e24bdcb9d34e3b494b7da597db4ee0076fd2"
+  },
+  "examples/buck-48v-24v-1kw/review/pcb_rule_review.md": {
+   "bytes": 4013,
+   "sha256": "bdbea428c6ae590b4a188f3751bcd153407df9c173e8394fe1a8059153b91c93"
+  },
+  "examples/buck-48v-24v-1kw/verification/known_issues.md": {
+   "bytes": 3679,
+   "sha256": "61cc2db47ac76bd70656e4d6e424e24bdcb9d34e3b494b7da597db4ee0076fd2"
+  },
+  "examples/buck-48v-24v-1kw/verification/pcb_rule_review.md": {
+   "bytes": 4035,
+   "sha256": "7b68785411b8d94ad8614341ad042bebc941e09abbe2747819668243b72cb6ce"
+  },
+  "examples/buck-48v-24v-1kw/verification/power-layout-metrics.json": {
+   "bytes": 21184,
+   "sha256": "d76918f00b386a1d60aaf3c8e24ab4ae9128fe860d06fa682309157e55698d9c"
+  },
+  "examples/buck-48v-24v-1kw/verification/verification-summary.json": {
+   "bytes": 560,
+   "sha256": "385083ee637455aa14be3def67246c7cad08ac18e41f6a66c949899b10447b80"
+  },
+  "examples/sic-buck-400v-200v-5kw/components/bom.csv": {
+   "bytes": 94005,
+   "sha256": "2e0e893ae402dec3bcf7f79c413f53b3c0507cde446516ce4dd3e863469cf64f"
+  },
+  "examples/sic-buck-400v-200v-5kw/components/bom_control.csv": {
+   "bytes": 39269,
+   "sha256": "e79094a36755f559b9c75c9c0daefaad4e403ebaefce4f7ced04ffc6331526d5"
+  },
+  "examples/sic-buck-400v-200v-5kw/components/bom_power.csv": {
+   "bytes": 51682,
+   "sha256": "a2941f4ca66c2b6a65830fafbc36d2bf638941485a6b7ff6de14bf3d810d9589"
+  },
+  "examples/sic-buck-400v-200v-5kw/components/component_records.json": {
+   "bytes": 103788,
+   "sha256": "bfd5c452c01cb44199550fda29650a616252fe26c371d9f95958872949fed42d"
+  },
+  "examples/sic-buck-400v-200v-5kw/components/tms320f28335_pgf_pins.csv": {
+   "bytes": 9811,
+   "sha256": "8e962ecf3cf488bf2a53dbf82689acdb66b2e0fe2392e306c596f94e333dcdd2"
+  },
+  "examples/sic-buck-400v-200v-5kw/design/architecture.md": {
+   "bytes": 25964,
+   "sha256": "243a7042a342176b56ff1722b6c681f5cc212359d49075a1b62f9d0c86571211"
+  },
+  "examples/sic-buck-400v-200v-5kw/design/assumptions.md": {
+   "bytes": 47194,
+   "sha256": "9f6f23b947bf2155201c98da7db6e24f0ade0f3dfd8158c5926b7bd77e35fe2f"
+  },
+  "examples/sic-buck-400v-200v-5kw/design/calculations.json": {
+   "bytes": 214123,
+   "sha256": "3ea8397492a6e74fc004e7d00ee33495a6cd8c38d9e7eda1c983abc721cd811b"
+  },
+  "examples/sic-buck-400v-200v-5kw/design/calculations.md": {
+   "bytes": 61581,
+   "sha256": "ac62d4f518dcd3edc06d7cac847a089cc754fafb2e720ccc8095c8e8504c7989"
+  },
+  "examples/sic-buck-400v-200v-5kw/design/circuit_control.json": {
+   "bytes": 166454,
+   "sha256": "5fd2b0da1a654b99a09cb81d5d240ca0a51e8d3eff4215319206604afd445e45"
+  },
+  "examples/sic-buck-400v-200v-5kw/design/circuit_power.json": {
+   "bytes": 172833,
+   "sha256": "9c912875f90f4aa1ddaa7b9bcf105adbab67ac858172ec1bc429335f43c519bc"
+  },
+  "examples/sic-buck-400v-200v-5kw/design/component_selection.md": {
+   "bytes": 58333,
+   "sha256": "9246ef2209d09133e9b7c0af86c956405948856e7c6c5117b15f32888a4e69fd"
+  },
+  "examples/sic-buck-400v-200v-5kw/design/consistency_review.md": {
+   "bytes": 28552,
+   "sha256": "eec3f48fdc5fa171ef2fb257bbbf9571862faf83fcbd2faa89c5fc0a3dce4253"
+  },
+  "examples/sic-buck-400v-200v-5kw/design/design_decisions.json": {
+   "bytes": 55299,
+   "sha256": "a97c14b9487c4d25f96e1546026150a9dc35bcdccf15818bf30847467c0a76b6"
+  },
+  "examples/sic-buck-400v-200v-5kw/design/firmware_interface.md": {
+   "bytes": 27514,
+   "sha256": "41b99f7047fcac1d3e7b8b38b3f20a0fc09b82cf39ebdab0416f5871d51a6fcb"
+  },
+  "examples/sic-buck-400v-200v-5kw/design/floorplan_candidates/control_A.json": {
+   "bytes": 9356,
+   "sha256": "71c5c101714ac451ac0ea3fb3d47374a512a82599d362511e0c710896e3350ab"
+  },
+  "examples/sic-buck-400v-200v-5kw/design/floorplan_candidates/control_B.json": {
+   "bytes": 16872,
+   "sha256": "46a1ea158a656538c550ca3b11b65639b3206ad149ca4a5ef12d23bcd4a8327c"
+  },
+  "examples/sic-buck-400v-200v-5kw/design/floorplan_candidates/power_A.json": {
+   "bytes": 19047,
+   "sha256": "8323073b4c0037459dfac0a9b8b8df7d8de380618b524fb3827ddf5f5c3853a9"
+  },
+  "examples/sic-buck-400v-200v-5kw/design/floorplan_candidates/power_B.json": {
+   "bytes": 20698,
+   "sha256": "e272a7f4b01902cfd7db10c949679a8eb1d4ee7a4bbdc1ec2ee01df2d8686a7d"
+  },
+  "examples/sic-buck-400v-200v-5kw/design/floorplan_candidates/power_C.json": {
+   "bytes": 19678,
+   "sha256": "7d29330aafaf1672df4063c708be9eed066de70a286f2c2be0c4a4901400d3a5"
+  },
+  "examples/sic-buck-400v-200v-5kw/design/knowledge_application.md": {
+   "bytes": 45507,
+   "sha256": "cd970283e320b4f75df6612c0e144863b09a561a3e174dd79d0557908f8235b8"
+  },
+  "examples/sic-buck-400v-200v-5kw/design/knowledge_trace.json": {
+   "bytes": 182871,
+   "sha256": "4b1c95c83706befd89e682365c999e3b5d8330bdc901076030a2ab887117ed79"
+  },
+  "examples/sic-buck-400v-200v-5kw/design/knowledge_trace.md": {
+   "bytes": 75515,
+   "sha256": "a30886b245a7afb33a4d0acbf168b5e1d8cbf31c2b4692e993f03818d8b3e74e"
+  },
+  "examples/sic-buck-400v-200v-5kw/design/netlist_control.xml": {
+   "bytes": 416166,
+   "sha256": "13e6dbae503d49ef8bb71696cc93dc1c7a72fd0f05e3edc43031ded0a691a833"
+  },
+  "examples/sic-buck-400v-200v-5kw/design/netlist_power.xml": {
+   "bytes": 423489,
+   "sha256": "f7e61d9e0d402f387829de7dd89d28576c98fe87bfcac17b15c01d5b88379062"
+  },
+  "examples/sic-buck-400v-200v-5kw/design/pcb_stackup.md": {
+   "bytes": 15203,
+   "sha256": "2ca48481a151bc315d0553d21547212927f61ff09f42ab01c92335a5a4f9a89c"
+  },
+  "examples/sic-buck-400v-200v-5kw/design/placement_control.json": {
+   "bytes": 58523,
+   "sha256": "0d97d25176123df55ba4780fdf775b0a1ed0621055b130e94d1b638c0a468778"
+  },
+  "examples/sic-buck-400v-200v-5kw/design/placement_power.json": {
+   "bytes": 68222,
+   "sha256": "ee1e2ba4a4330eeb6f4b4257096c2295c5e67583695b06b475495362e15023af"
+  },
+  "examples/sic-buck-400v-200v-5kw/design/research/architecture.json": {
+   "bytes": 62935,
+   "sha256": "df71c27a9faf1dacf797ff2dfaef3d372903ff5812952252ad09051ddcae2b1e"
+  },
+  "examples/sic-buck-400v-200v-5kw/design/research/assumptions.json": {
+   "bytes": 78296,
+   "sha256": "640dffc054f4cfcb31088738aca26d403dc8681cfb6d98ac241bfd5f962252d9"
+  },
+  "examples/sic-buck-400v-200v-5kw/design/research/capacitors.json": {
+   "bytes": 60455,
+   "sha256": "5b92bc11bde9feff5dffe80e8c34314d46927fe4b2264d7f6e6eb04c06a85814"
+  },
+  "examples/sic-buck-400v-200v-5kw/design/research/controller_aux_interconnect.json": {
+   "bytes": 72374,
+   "sha256": "fbb8de08346f38ffaadf6a970a09dfc351419f6568c0d1f8e1fd8a6d425e577d"
+  },
+  "examples/sic-buck-400v-200v-5kw/design/research/gate_driver.json": {
+   "bytes": 90762,
+   "sha256": "bb102bc09e70bba5a9b1b8f87a4d97becee96a8d3adc3d62d1dc5c5ffa8bacaf"
+  },
+  "examples/sic-buck-400v-200v-5kw/design/research/inductor.json": {
+   "bytes": 60015,
+   "sha256": "de073b15c78defde9a8ed9b5c9334efa07b266ec0b087e1a8991b04b9f1f90d7"
+  },
+  "examples/sic-buck-400v-200v-5kw/design/research/mosfet.json": {
+   "bytes": 72331,
+   "sha256": "2b014cc9b82d2352375739947e3d86a809b5ac71153915a19504435ad991c887"
+  },
+  "examples/sic-buck-400v-200v-5kw/design/research/sensing_protection.json": {
+   "bytes": 78171,
+   "sha256": "2a5cb64c1a0c92178b5edfb7410f9b1d7eb4efb52c9892ef8e814ebbc59a8faf"
+  },
+  "examples/sic-buck-400v-200v-5kw/design/research/standards_safety.json": {
+   "bytes": 53613,
+   "sha256": "cab70db672104935669abbf0bf13157489ce0424474cac0fd7b2e24df60db102"
+  },
+  "examples/sic-buck-400v-200v-5kw/design/research/thermal.json": {
+   "bytes": 56009,
+   "sha256": "9f6faddeca9879ecc3dd1c30c25ff52a9e063db2bb521a4592e4c3c9f9e8ebb0"
+  },
+  "examples/sic-buck-400v-200v-5kw/design/research/verify_applicable_standards_insulation_coordina_engineering.json": {
+   "bytes": 28983,
+   "sha256": "fd6005fa624fcb4cffea94fe503405e36e71f5bba6756095e2d6bc149eb0960d"
+  },
+  "examples/sic-buck-400v-200v-5kw/design/research/verify_applicable_standards_insulation_coordina_factcheck.json": {
+   "bytes": 27478,
+   "sha256": "e132c985f1b3b1721c9678270cb037d5b0b9c861da683a57c294438fd0f8d024"
+  },
+  "examples/sic-buck-400v-200v-5kw/design/research/verify_assumptions_register_and_requirements_se_engineering.json": {
+   "bytes": 30206,
+   "sha256": "954e8dc079bc777143de9822b993d42b9a2dc0dd3d58a30996b968811fe11865"
+  },
+  "examples/sic-buck-400v-200v-5kw/design/research/verify_assumptions_register_and_requirements_se_factcheck.json": {
+   "bytes": 31984,
+   "sha256": "9c0ce4abb1271b7cba806e089f543303388ad30e28953c594083abaa7b871810"
+  },
+  "examples/sic-buck-400v-200v-5kw/design/research/verify_controller_auxiliary_supplies_pwm_fault__engineering.json": {
+   "bytes": 27442,
+   "sha256": "1b6cc3d831cd51cc85312415e0cd649c1f50ffc8c7ef7d3eb3d8314b8df10543"
+  },
+  "examples/sic-buck-400v-200v-5kw/design/research/verify_controller_auxiliary_supplies_pwm_fault__factcheck.json": {
+   "bytes": 27501,
+   "sha256": "b17e2b50c83132055e2ed0bf57073739686751f2fe7f0457ef4ce2a2a1fa4560"
+  },
+  "examples/sic-buck-400v-200v-5kw/design/research/verify_dc_link_input_and_output_capacitor_desig_engineering.json": {
+   "bytes": 32423,
+   "sha256": "3531a4ea3e41f7aabbbd4ae744ae3d6c3fe31cf4b6a85e760016901fdfb7801c"
+  },
+  "examples/sic-buck-400v-200v-5kw/design/research/verify_dc_link_input_and_output_capacitor_desig_factcheck.json": {
+   "bytes": 29715,
+   "sha256": "d6a73604efaa48f14683cd6f56cebc70ef4067647015c1986436128e8c58ea28"
+  },
+  "examples/sic-buck-400v-200v-5kw/design/research/verify_isolated_sic_gate_driver_stage_and_gate__engineering.json": {
+   "bytes": 35355,
+   "sha256": "f3bf9c37d413c60765fbdc444c673fb01288964d3d1780b956796ceb2f3177aa"
+  },
+  "examples/sic-buck-400v-200v-5kw/design/research/verify_isolated_sic_gate_driver_stage_and_gate__factcheck.json": {
+   "bytes": 27851,
+   "sha256": "6b37a7f928e916a64d0667820da9861a994823f4f32a888499e1902f31fc74ee"
+  },
+  "examples/sic-buck-400v-200v-5kw/design/research/verify_output_inductor_design_and_selection_engineering.json": {
+   "bytes": 27505,
+   "sha256": "a4ddeb0ea5f53d09f4f5b006c880e9e1e1e0ccff5086d623b83144db44e6a21f"
+  },
+  "examples/sic-buck-400v-200v-5kw/design/research/verify_output_inductor_design_and_selection_factcheck.json": {
+   "bytes": 27809,
+   "sha256": "5a7dc88f9c5f73037683f30296aa662dbcec194b47c915b99080fc5b2b278dd0"
+  },
+  "examples/sic-buck-400v-200v-5kw/design/research/verify_pcb_architecture_selection_engineering.json": {
+   "bytes": 26951,
+   "sha256": "14558c4e96c210cada1a2fbb7bc18ce3393b74e24679a3aa718834d90c0302ee"
+  },
+  "examples/sic-buck-400v-200v-5kw/design/research/verify_pcb_architecture_selection_factcheck.json": {
+   "bytes": 34630,
+   "sha256": "e239efe85412957cbd0c3ee176261350edf66c136361a0bbe440a8c277e976ae"
+  },
+  "examples/sic-buck-400v-200v-5kw/design/research/verify_power_semiconductor_selection_wolfspeed__engineering.json": {
+   "bytes": 23695,
+   "sha256": "466d1fdf295a2904bd96092a5ea3cea48ea5ca71665fb7c218ece38e49a860a6"
+  },
+  "examples/sic-buck-400v-200v-5kw/design/research/verify_power_semiconductor_selection_wolfspeed__factcheck.json": {
+   "bytes": 26116,
+   "sha256": "f491dc0bdc861b678700c6711130593b23e7eb617c0969bcd0f05143cdac0384"
+  },
+  "examples/sic-buck-400v-200v-5kw/design/research/verify_sensing_protection_and_power_path_auxili_engineering.json": {
+   "bytes": 32732,
+   "sha256": "99466c0e5807d0e81942ba781ec2c719f9054df22f3004f4a95dc5dc78cb1385"
+  },
+  "examples/sic-buck-400v-200v-5kw/design/research/verify_sensing_protection_and_power_path_auxili_factcheck.json": {
+   "bytes": 31844,
+   "sha256": "844540817292d4c7d81f22c502064ce1c97df8ddc668f88bdc886d03210f9564"
+  },
+  "examples/sic-buck-400v-200v-5kw/design/research/verify_thermal_design_heatsink_interface_materi_engineering.json": {
+   "bytes": 26336,
+   "sha256": "0761b63e16f596b68de11166561782cacfa8ce786f289909c9e7e70b893a10e5"
+  },
+  "examples/sic-buck-400v-200v-5kw/design/research/verify_thermal_design_heatsink_interface_materi_factcheck.json": {
+   "bytes": 28594,
+   "sha256": "3cf272217e0d07d4d0c2126493f3061a465a6c06618da7e993a32ba267039331"
+  },
+  "examples/sic-buck-400v-200v-5kw/design/routing_plan_control.json": {
+   "bytes": 171030,
+   "sha256": "2818e9ae286b8ad40d004ae09c4a4f7e80bc1017f8f8ce71b60e01fbc184332e"
+  },
+  "examples/sic-buck-400v-200v-5kw/design/routing_plan_power.json": {
+   "bytes": 281541,
+   "sha256": "9bf37323923fb5fdebf95ce464ecaf852f6ef1803bef928ec13b651a87648c18"
+  },
+  "examples/sic-buck-400v-200v-5kw/design/schematic_mapping_control.json": {
+   "bytes": 138390,
+   "sha256": "8c2fd173d6f18dffcdfeed437219d24c1e1de223d88ea79ac80ee4973f762d8e"
+  },
+  "examples/sic-buck-400v-200v-5kw/design/schematic_mapping_power.json": {
+   "bytes": 160830,
+   "sha256": "815967bc0c84a7729102a54449f36d784be2af184d451ed94b64d12b64950d1e"
+  },
+  "examples/sic-buck-400v-200v-5kw/design/thermal_analysis.md": {
+   "bytes": 29835,
+   "sha256": "0774d2125cc2e612ca27a64a32b9bfca676114536450f8af7f49024ba959a535"
+  },
+  "examples/sic-buck-400v-200v-5kw/input/requirements.yaml": {
+   "bytes": 2205,
+   "sha256": "38d79a6c322c5c05eebaa76d61a5441974f2807a88f8ab241e40314619ffc9d2"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/control_board/01_aux_12v.kicad_sch": {
+   "bytes": 83088,
+   "sha256": "5073b11684b620268427f867624cf4fa9865e931c3d13f572aae50bf38dfada6"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/control_board/02_supplies.kicad_sch": {
+   "bytes": 189844,
+   "sha256": "43930e324e2efbf172780fa9f1d6688612a937a51d8c2d0163951e7672a97779"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/control_board/03_dsp.kicad_sch": {
+   "bytes": 96448,
+   "sha256": "4bc357c07c7c29632f8c8261203940b1f94256516a7454fb47086c3d9004334b"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/control_board/04_dsp_decoupling.kicad_sch": {
+   "bytes": 143706,
+   "sha256": "1a95742988d3dffbcb628f6366d7539c5e228fa6a9d04aa74f7d596606c61d7a"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/control_board/05_clock_debug.kicad_sch": {
+   "bytes": 87513,
+   "sha256": "acb9a855e9742754768161135308756483c666d391e8273089cbb7dda43e32eb"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/control_board/06_pwm_fault_logic.kicad_sch": {
+   "bytes": 279751,
+   "sha256": "bef17e39d27bd19f622c2099f33a35711831bf63091b289011cb0d6dba8511fb"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/control_board/07_adc_frontend.kicad_sch": {
+   "bytes": 121058,
+   "sha256": "7007e53f9a3dfee5a81b3a940c11b097c2e144f231766dad6bc2c24aeae42808"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/control_board/08_interconnect.kicad_sch": {
+   "bytes": 124949,
+   "sha256": "fdaadf3a178588cd68c230e9ab1c031823bc7df5ea23aef7b2a8429b6fbdc9d5"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/control_board/AIPE_SiC_Buck_Control.kicad_dru": {
+   "bytes": 8439,
+   "sha256": "6afab9cdd2552cc66cc3ea064b2ec884b647c2902926cc9ea6e085bfb78ff518"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/control_board/AIPE_SiC_Buck_Control.kicad_pcb": {
+   "bytes": 3724269,
+   "sha256": "6a1d9dbc5183a0fd79fc0c7b2937a4348b7f116fb12dd0ee7fb89a8b30cc94ef"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/control_board/AIPE_SiC_Buck_Control.kicad_pro": {
+   "bytes": 18100,
+   "sha256": "0b498cddaa018e8d0d6e494231d4fd6007ac6b2386d58683feacbb09542e2b66"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/control_board/AIPE_SiC_Buck_Control.kicad_sch": {
+   "bytes": 75468,
+   "sha256": "cc8a601150dfa248c905f52ad5dd78529084d58aac532755386db2ee42522a7c"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/control_board/fp-lib-table": {
+   "bytes": 2368,
+   "sha256": "a1ec970f2cfdf15f2ba9489e14f1560f25b7c0bf2f43def5f19e48c587be0c91"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/control_board/libraries/AIPE.kicad_sym": {
+   "bytes": 487353,
+   "sha256": "fca3fd88b02f8a6f224961a9814e1a79cd90cf65ed78e1669665402dd91c6e42"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/control_board/libraries/CC-BY-SA-4.0.txt": {
+   "bytes": 20138,
+   "sha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/control_board/libraries/Capacitor_SMD.pretty/CP_Elec_6.3x5.9.kicad_mod": {
+   "bytes": 5602,
+   "sha256": "0dab9313a8c3b7d8b627b40db8671b79a29ba7ad6fc2a17deaf93a632191ba2a"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/control_board/libraries/Capacitor_SMD.pretty/CP_Elec_8x10.5.kicad_mod": {
+   "bytes": 5603,
+   "sha256": "f26e14bf7e967c0e4b59897c79d3be8f59d8ed0cda901d475ee24f5a6202bfec"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/control_board/libraries/Capacitor_SMD.pretty/C_0603_1608Metric.kicad_mod": {
+   "bytes": 2040,
+   "sha256": "d45eebd5cb9faace255d4ec95a0f9484efde898359507b02e2ba9bbb3ef6d857"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/control_board/libraries/Capacitor_SMD.pretty/C_0805_2012Metric.kicad_mod": {
+   "bytes": 2142,
+   "sha256": "e890bdf55fa18fc6df6878eb1b5251a991e1b93985509175eb269d3d002880b4"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/control_board/libraries/Capacitor_SMD.pretty/C_1210_3225Metric.kicad_mod": {
+   "bytes": 2048,
+   "sha256": "c0c3dbbbe623e957a8ee6c0a36f432e06b10ff8bd79fc785bd13dea723a1f20c"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/control_board/libraries/Capacitor_THT.pretty/CP_Radial_D6.3mm_P2.50mm.kicad_mod": {
+   "bytes": 19649,
+   "sha256": "985ff707ffcb2e5687d2e09b671bfa3ea0cdc41eeb20f6a75f6cb19f3f316e44"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/control_board/libraries/Connector_PinHeader_2.54mm.pretty/PinHeader_1x02_P2.54mm_Vertical.kicad_mod": {
+   "bytes": 2994,
+   "sha256": "e5c0d699660a4479fa2414cc5be1835c6f52a38630dd85a2d18aab4dcd3ff8e5"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/control_board/libraries/Connector_PinHeader_2.54mm.pretty/PinHeader_1x03_P2.54mm_Vertical.kicad_mod": {
+   "bytes": 3129,
+   "sha256": "6a7dba97d6e733fd9d5f12d2d57f2cde29e8393e15b08d8b3e41bf2b430d83ed"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/control_board/libraries/Connector_PinHeader_2.54mm.pretty/PinHeader_2x07_P2.54mm_Vertical.kicad_mod": {
+   "bytes": 4897,
+   "sha256": "1dc9e0cc5d679e6999b9b56f1710c79309a16ee9ae7314e4b5676703cdeb1b5e"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/control_board/libraries/Connector_PinHeader_2.54mm.pretty/PinHeader_2x25_P2.54mm_Vertical.kicad_mod": {
+   "bytes": 9878,
+   "sha256": "3769149cc1f6363ccc725ef96c8d45f7aeb969b11eba39c409f28a48cc7be7fd"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/control_board/libraries/Diode_SMD.pretty/D_SMB.kicad_mod": {
+   "bytes": 4816,
+   "sha256": "9c05e7c89fdbe091e34239523a372eea056ffe3ad12d5526f5b49eaa25428579"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/control_board/libraries/Inductor_SMD.pretty/L_Coilcraft_MSS1048-XXX.kicad_mod": {
+   "bytes": 4346,
+   "sha256": "01dc4b30d6a549da642dc5e97428f3e992404cacb5984d0e9d3da7ad5417dc79"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/control_board/libraries/LED_SMD.pretty/LED_0805_2012Metric.kicad_mod": {
+   "bytes": 2599,
+   "sha256": "ce3a8266ee445b343374e2391b3b931a2bbc27f83d4f06af397cbea91df53178"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/control_board/libraries/LICENSE.md": {
+   "bytes": 2101,
+   "sha256": "45d2bce75e5a4208f5afb01b8fb2c406e700371c4fe2b5f5cd5c443d46db4d8f"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/control_board/libraries/MountingHole.pretty/MountingHole_3.2mm_M3.kicad_mod": {
+   "bytes": 1364,
+   "sha256": "3853c52bba27d3e3e3e18db44a20dfb296eb9e6cd16ebf26fe4a96a2ee8add3b"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/control_board/libraries/NOTICE.md": {
+   "bytes": 1593,
+   "sha256": "c2a0e4fe4d9c37f303d32327e6b76ce9e38d8f2e189ed4b65e74ab0826be0ecc"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/control_board/libraries/Oscillator.pretty/Oscillator_SMD_SeikoEpson_SG8002CA-4Pin_7.0x5.0mm.kicad_mod": {
+   "bytes": 3508,
+   "sha256": "965a6c6cc9d62058591c3b6c498f7597de299687a63b11e22b5b74318e5bbc70"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/control_board/libraries/Package_QFP.pretty/LQFP-176_24x24mm_P0.5mm.kicad_mod": {
+   "bytes": 28847,
+   "sha256": "caa26a8d8d1e4ae0dd119497a72fc5edaa3efe8f360297444dd3425ef27c1135"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/control_board/libraries/Package_SO.pretty/HTSSOP-16-1EP_4.4x5mm_P0.65mm_EP3.4x5mm.kicad_mod": {
+   "bytes": 7942,
+   "sha256": "0a86f4222ca67695d4a4935ff620121f9f837c7ff9a5409e5893b54f2ebdbec8"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/control_board/libraries/Package_SO.pretty/HTSSOP-28-1EP_4.4x9.7mm_P0.65mm_EP2.85x5.4mm.kicad_mod": {
+   "bytes": 7922,
+   "sha256": "885798721ef551ef11ea6f17192dadb30edec2f8cd8408482d5a152a8aa0d315"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/control_board/libraries/Package_SO.pretty/SSOP-8_2.95x2.8mm_P0.65mm.kicad_mod": {
+   "bytes": 4891,
+   "sha256": "090b79404c6d3532d31c2be03e71e76c7095e68e2dcb8a17fefe293c5699e16c"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/control_board/libraries/Package_SO.pretty/TSSOP-14_4.4x5mm_P0.65mm.kicad_mod": {
+   "bytes": 5716,
+   "sha256": "8da4c0cda07ca9aadbeb33cd860d9bc90a2b382263b25be3609543a6da4a7258"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/control_board/libraries/Package_SO.pretty/VSSOP-8_3x3mm_P0.65mm.kicad_mod": {
+   "bytes": 4901,
+   "sha256": "f9f7ef914a57e5a53d295cb6a5a566151bda44d1789c8c9e986ec3b65459c56e"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/control_board/libraries/Package_TO_SOT_SMD.pretty/SOT-23-6.kicad_mod": {
+   "bytes": 4568,
+   "sha256": "ea29040bed73e5dfa455e36f2c9324b0de7782c5a6cf79040b7d885ff766fdb4"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/control_board/libraries/Package_TO_SOT_SMD.pretty/SOT-23.kicad_mod": {
+   "bytes": 4800,
+   "sha256": "7fb2859c6463f3a37966a1a20c31d8bfe7d4e8459d00bb165d5a7488270816c5"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/control_board/libraries/Resistor_SMD.pretty/R_0603_1608Metric.kicad_mod": {
+   "bytes": 2055,
+   "sha256": "03fc7902b2661df01b4d828fdb6eab9eddf974e7130ed2b98892607387a50c4b"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/control_board/libraries/Resistor_SMD.pretty/R_0805_2012Metric.kicad_mod": {
+   "bytes": 2057,
+   "sha256": "949bbbe025b509557866ddd9fcb0403244571f3ceb4f954c9766ee622d18421c"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/control_board/libraries/TerminalBlock_Phoenix.pretty/TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal.kicad_mod": {
+   "bytes": 4814,
+   "sha256": "3e5979c3588fed5d72b8f067cf123c52151009c63e4c4a34fca22441db16c9d0"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/control_board/libraries/TestPoint.pretty/TestPoint_Pad_D2.0mm.kicad_mod": {
+   "bytes": 1845,
+   "sha256": "075c8efad44dc51dedc947dbb0c586ddfdca34600187cc8ae1a8385e02c6a155"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/control_board/sym-lib-table": {
+   "bytes": 176,
+   "sha256": "3e11a772cd8035e28dd287a3388c5aad81689ea21a3d3eb60193d9904d4ff19f"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/power_board/01_power_stage.kicad_sch": {
+   "bytes": 224984,
+   "sha256": "e7fc850bf43b5ef969d6da393dee642ab5fc60e30dd3306d00bd6608198611f0"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/power_board/02_gate_driver_hs.kicad_sch": {
+   "bytes": 243445,
+   "sha256": "32a985d0fd8e7809ce52d752f81c4dcfa30eb119c50dff03d02287864b32333d"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/power_board/03_gate_driver_ls.kicad_sch": {
+   "bytes": 241898,
+   "sha256": "2b2ad7d0d40e9840b5f9e22df34b2b0c8910bde2efc41a6d05650f85a001ca6d"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/power_board/04_sensing_island.kicad_sch": {
+   "bytes": 208568,
+   "sha256": "03f89d9d1d4f6fddc463bb85110e3b8756e10b0709c5cf9875ab8c0ad009afee"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/power_board/05_selv_strip.kicad_sch": {
+   "bytes": 229096,
+   "sha256": "4da9172f6fcbe5cebf73610541af9b39914f5c97941c82f804ca32cc95bdd20b"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/power_board/06_mechanical.kicad_sch": {
+   "bytes": 40676,
+   "sha256": "f79dbb356f4747af06c8b683afb425c34a931bc38bdefa6a859da5436e1119fd"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/power_board/AIPE_SiC_Buck_Power.kicad_dru": {
+   "bytes": 17460,
+   "sha256": "d5a0b698cdb0c0a51edcb18e93671f1e00e253b0ec2bf42a4cabfbb9ab096477"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/power_board/AIPE_SiC_Buck_Power.kicad_pcb": {
+   "bytes": 2578302,
+   "sha256": "b1df56e945624b0aca8e3538523a66945d4fcbd41a9734ebb645cc9e60158730"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/power_board/AIPE_SiC_Buck_Power.kicad_pro": {
+   "bytes": 14767,
+   "sha256": "f8f5a1d79c55c2695c3b8b353e0a0d66371afe7c2350dc6f5bbfc892a81a6082"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/power_board/AIPE_SiC_Buck_Power.kicad_sch": {
+   "bytes": 36407,
+   "sha256": "a64d306c66326e5d63600d7108fa35c75e921ec32dbc347be32dc7142f93803b"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/power_board/fp-lib-table": {
+   "bytes": 2867,
+   "sha256": "f89813f8b563793a176633fcf4c7cb864cf528230ea65d773b9b321fa7d9df0e"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/power_board/libraries/AIPE.3dshapes/AMC1311_DWV0008A_Slot.step": {
+   "bytes": 2447,
+   "sha256": "f2b8a4316a21f3498c7a5e3e7f3565298dd341d92701c7a84b4c33af9a2aad98"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/power_board/libraries/AIPE.3dshapes/AMC1311_DWV0008A_Slot.wrl": {
+   "bytes": 303,
+   "sha256": "18ea481c71f870fab095e02f8fde3b05b8d5886a8e4f9f946cff450404f15315"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/power_board/libraries/AIPE.3dshapes/C_Film_41.5x28x37_P37.5x10.2.step": {
+   "bytes": 2495,
+   "sha256": "71a415003ece27dccc388e2ea09c373b101adea74a1be2fcd580240dcdbf6105"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/power_board/libraries/AIPE.3dshapes/C_Film_41.5x28x37_P37.5x10.2.wrl": {
+   "bytes": 300,
+   "sha256": "8daea5048879369718026343f337b968eafe1e8b4c05d44e3c9d75e258eecec7"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/power_board/libraries/AIPE.3dshapes/C_Film_41.5x30x45_P37.5x20.3.step": {
+   "bytes": 2495,
+   "sha256": "9a894c11f855e88c22f056df4d73679c6dc1253e567a6797b72867ca4d8d1588"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/power_board/libraries/AIPE.3dshapes/C_Film_41.5x30x45_P37.5x20.3.wrl": {
+   "bytes": 300,
+   "sha256": "c64509e2eb190b9998cf3f6cabdab4db8a8e4b73e404c5a00c14dc3dfa68ad3c"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/power_board/libraries/AIPE.3dshapes/HS_LAM5DK_100x100_H50.step": {
+   "bytes": 2467,
+   "sha256": "58b9f60736b2d07c97762aa2fe0db64f51dfd99aaf31ae740790f2a40a714a9d"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/power_board/libraries/AIPE.3dshapes/HS_LAM5DK_100x100_H50.wrl": {
+   "bytes": 298,
+   "sha256": "709100537dfc49725543031b7fe1feab0f578470d589b0af25e134fbba4190f9"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/power_board/libraries/AIPE.3dshapes/L_Toroid_HF58x2_D69_H48_P25.4.step": {
+   "bytes": 2499,
+   "sha256": "abc9483a5193ca7b5e24813b8f6733b109b21a657667d2897889ca267ccdda91"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/power_board/libraries/AIPE.3dshapes/L_Toroid_HF58x2_D69_H48_P25.4.wrl": {
+   "bytes": 299,
+   "sha256": "a171194fe36b99290b905f7e02f5c6f011ad02ed6c31f13de6ee15c82ce16be9"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/power_board/libraries/AIPE.3dshapes/PTC_Disc_D20_P10_Envelope.step": {
+   "bytes": 2475,
+   "sha256": "4ecf1bb9fc2ceca7a9a1f10a1ff9a0f924817887446974b534373b9a69cff6c4"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/power_board/libraries/AIPE.3dshapes/PTC_Disc_D20_P10_Envelope.wrl": {
+   "bytes": 297,
+   "sha256": "d55da037ed2d98baaf06e7c52eef7560c2f1f58de7cf234d6100076daf8fee7d"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/power_board/libraries/AIPE.3dshapes/TMCS1133_DVG0010A_HV_Slot.step": {
+   "bytes": 2463,
+   "sha256": "5a1267e070f4f8afe63b5041e03eec1693e646aeeedcd199e6bf959b80e35665"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/power_board/libraries/AIPE.3dshapes/TMCS1133_DVG0010A_HV_Slot.wrl": {
+   "bytes": 301,
+   "sha256": "4b0093c3a8078103633c4964a077457149537e3280d1095cde0c0db0a0a7aa3e"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/power_board/libraries/AIPE.3dshapes/UCC14141_DWN0036A_Slot.step": {
+   "bytes": 2451,
+   "sha256": "7d7f1882a844607a5b94ac84b566265d36cd83dc2510e513106d2e9a0a7b23be"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/power_board/libraries/AIPE.3dshapes/UCC14141_DWN0036A_Slot.wrl": {
+   "bytes": 302,
+   "sha256": "a7794c848e728c6730a99cb1e9a6201eb16c0c31adc03831236d3efa392156a9"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/power_board/libraries/AIPE.3dshapes/UCC21710_DW0016A_Slot.step": {
+   "bytes": 2447,
+   "sha256": "d20eedecaf4bf534b3caed054904379d743145eaf4128e488e0ddc5f770312ee"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/power_board/libraries/AIPE.3dshapes/UCC21710_DW0016A_Slot.wrl": {
+   "bytes": 301,
+   "sha256": "4b0093c3a8078103633c4964a077457149537e3280d1095cde0c0db0a0a7aa3e"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/power_board/libraries/AIPE.kicad_sym": {
+   "bytes": 530295,
+   "sha256": "063a5062ebe4c1c7c774d08b3a29a6f81dd8173e99f291b71c699c1314dd3266"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/power_board/libraries/AIPE.pretty/AMC1311_DWV0008A_Slot.kicad_mod": {
+   "bytes": 2299,
+   "sha256": "4cde322dd8facaf1deca8a041ce877ed723b831e469e497e27144704109efff8"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/power_board/libraries/AIPE.pretty/C_Film_41.5x28x37_P37.5x10.2.kicad_mod": {
+   "bytes": 1636,
+   "sha256": "e528959fdf9226d6158587a6fede1ebb38c3a7354be0123ebad4984b5b0c957e"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/power_board/libraries/AIPE.pretty/C_Film_41.5x30x45_P37.5x20.3.kicad_mod": {
+   "bytes": 1644,
+   "sha256": "25a5d1571c7d555a43e675f0b48bc09fe34340fe1bbc1fc999f6d12b235680fc"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/power_board/libraries/AIPE.pretty/HS_LAM5DK_100x100_H50.kicad_mod": {
+   "bytes": 2268,
+   "sha256": "a328ba9c8e459c526fd397ab6727d0985768e05a664fd36dd34ef881702ceb76"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/power_board/libraries/AIPE.pretty/L_Toroid_HF58x2_D69_H48_P25.4.kicad_mod": {
+   "bytes": 1903,
+   "sha256": "8cbf339fe4f4b0071c3049cb1babcb30e11a71e414437f601f6a5da42f9f8b93"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/power_board/libraries/AIPE.pretty/PTC_Disc_D20_P10_Envelope.kicad_mod": {
+   "bytes": 1365,
+   "sha256": "3d502c6f569ee9007d3213ab6b8d35c3b5805e66e84825a37dd097f7073a4278"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/power_board/libraries/AIPE.pretty/TMCS1133_DVG0010A_HV_Slot.kicad_mod": {
+   "bytes": 2567,
+   "sha256": "b14f4e1b8930b7aabf8005ecaf56150b65f213d8a4eea3df0396781e9e3563cb"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/power_board/libraries/AIPE.pretty/UCC14141_DWN0036A_Slot.kicad_mod": {
+   "bytes": 5711,
+   "sha256": "a3f8ab012b19b82659e79d2a58357e0fc7898b7f2f19ee21f49e0d9cb3dee848"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/power_board/libraries/AIPE.pretty/UCC21710_DW0016A_Slot.kicad_mod": {
+   "bytes": 3262,
+   "sha256": "047dfe41360dc3ea0851efe25ba9e3e22d5e4cca1219592615c3234c53ce2b81"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/power_board/libraries/CC-BY-SA-4.0.txt": {
+   "bytes": 20138,
+   "sha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/power_board/libraries/Capacitor_SMD.pretty/CP_Elec_8x10.5.kicad_mod": {
+   "bytes": 5603,
+   "sha256": "f26e14bf7e967c0e4b59897c79d3be8f59d8ed0cda901d475ee24f5a6202bfec"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/power_board/libraries/Capacitor_SMD.pretty/C_0603_1608Metric.kicad_mod": {
+   "bytes": 2040,
+   "sha256": "d45eebd5cb9faace255d4ec95a0f9484efde898359507b02e2ba9bbb3ef6d857"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/power_board/libraries/Capacitor_SMD.pretty/C_0805_2012Metric.kicad_mod": {
+   "bytes": 2142,
+   "sha256": "e890bdf55fa18fc6df6878eb1b5251a991e1b93985509175eb269d3d002880b4"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/power_board/libraries/Capacitor_SMD.pretty/C_1206_3216Metric.kicad_mod": {
+   "bytes": 2050,
+   "sha256": "420c3ac494743fbc47653b6e7d0107d51620e25c77eaf73f083e799807fd1381"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/power_board/libraries/Capacitor_SMD.pretty/C_1210_3225Metric.kicad_mod": {
+   "bytes": 2048,
+   "sha256": "c0c3dbbbe623e957a8ee6c0a36f432e06b10ff8bd79fc785bd13dea723a1f20c"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/power_board/libraries/Capacitor_SMD.pretty/C_1812_4532Metric.kicad_mod": {
+   "bytes": 2040,
+   "sha256": "9131ae7bf3d875cd9cadf27760dbdafb5bef422a6db91a0a320cd40d4342baaa"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/power_board/libraries/Capacitor_SMD.pretty/C_2220_5750Metric.kicad_mod": {
+   "bytes": 1978,
+   "sha256": "73be7966af985ed23cd0a40a5eab9a8061e11e49cfe0218daea3ffb263428d70"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/power_board/libraries/Capacitor_THT.pretty/C_Disc_D12.5mm_W5.0mm_P10.00mm.kicad_mod": {
+   "bytes": 2310,
+   "sha256": "c8ec5467b38dcffd04ec947c835a848b050f51bc52dd1f83e3eef755a184d479"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/power_board/libraries/Connector_PinHeader_2.54mm.pretty/PinHeader_1x03_P2.54mm_Vertical.kicad_mod": {
+   "bytes": 3129,
+   "sha256": "6a7dba97d6e733fd9d5f12d2d57f2cde29e8393e15b08d8b3e41bf2b430d83ed"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/power_board/libraries/Connector_PinSocket_2.54mm.pretty/PinSocket_2x25_P2.54mm_Vertical.kicad_mod": {
+   "bytes": 10336,
+   "sha256": "02d5571c41a1fa203a7ef9b4581bd3c2487daa5b0fb2eaf95f6877e1fc5f6a19"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/power_board/libraries/Diode_SMD.pretty/D_SMA.kicad_mod": {
+   "bytes": 4816,
+   "sha256": "e2d049a54ef961e231eb8e7e769078a3c44feb8475a7bdafba01c6646a5144f3"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/power_board/libraries/Diode_SMD.pretty/D_SOD-123.kicad_mod": {
+   "bytes": 4859,
+   "sha256": "1594c737edf4922415ffb3768701c033c5cd3288f99bb0e2a6d273f83d843a35"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/power_board/libraries/Inductor_SMD.pretty/L_CommonMode_Wuerth_WE-SL2.kicad_mod": {
+   "bytes": 6244,
+   "sha256": "d74d1df035ae4d4d786367b215edbd664e58616b7775342cf19d22ba5e0f9727"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/power_board/libraries/LED_SMD.pretty/LED_0805_2012Metric.kicad_mod": {
+   "bytes": 2599,
+   "sha256": "ce3a8266ee445b343374e2391b3b931a2bbc27f83d4f06af397cbea91df53178"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/power_board/libraries/LICENSE.md": {
+   "bytes": 2101,
+   "sha256": "45d2bce75e5a4208f5afb01b8fb2c406e700371c4fe2b5f5cd5c443d46db4d8f"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/power_board/libraries/MountingHole.pretty/MountingHole_3.2mm_M3.kicad_mod": {
+   "bytes": 1364,
+   "sha256": "3853c52bba27d3e3e3e18db44a20dfb296eb9e6cd16ebf26fe4a96a2ee8add3b"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/power_board/libraries/MountingHole.pretty/MountingHole_4.3mm_M4.kicad_mod": {
+   "bytes": 1364,
+   "sha256": "4a3f85dc6973918fc7031ff5c04f47fd58869ea357467f4734e00c1e64e5eb8f"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/power_board/libraries/MountingHole.pretty/MountingHole_4.3mm_M4_Pad.kicad_mod": {
+   "bytes": 1407,
+   "sha256": "30225fee44921e2411d282f8427c1a99a7738468e8bd32e87572836853bde431"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/power_board/libraries/NOTICE.md": {
+   "bytes": 2504,
+   "sha256": "f4ea9f079c7b3b47646c4fbf1a3f489f806f0849ae9e17aa88dc109583ddacd5"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/power_board/libraries/Package_SO.pretty/SOIC-16W_7.5x10.3mm_P1.27mm.kicad_mod": {
+   "bytes": 5884,
+   "sha256": "79b58eec6e410d8b5af88b6687f2d1148d1e1605b9aaa57f5b707ab29b853e34"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/power_board/libraries/Package_SO.pretty/VSSOP-8_3x3mm_P0.65mm.kicad_mod": {
+   "bytes": 4901,
+   "sha256": "f9f7ef914a57e5a53d295cb6a5a566151bda44d1789c8c9e986ec3b65459c56e"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/power_board/libraries/Package_TO_SOT_SMD.pretty/SOT-23.kicad_mod": {
+   "bytes": 4800,
+   "sha256": "7fb2859c6463f3a37966a1a20c31d8bfe7d4e8459d00bb165d5a7488270816c5"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/power_board/libraries/Package_TO_SOT_THT.pretty/TO-247-4_Vertical.kicad_mod": {
+   "bytes": 3406,
+   "sha256": "00f51dea393e8514a77ea811f4cd6a18add88c9ed8fae01175f303889eb55c27"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/power_board/libraries/Resistor_SMD.pretty/R_0603_1608Metric.kicad_mod": {
+   "bytes": 2055,
+   "sha256": "03fc7902b2661df01b4d828fdb6eab9eddf974e7130ed2b98892607387a50c4b"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/power_board/libraries/Resistor_SMD.pretty/R_0805_2012Metric.kicad_mod": {
+   "bytes": 2057,
+   "sha256": "949bbbe025b509557866ddd9fcb0403244571f3ceb4f954c9766ee622d18421c"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/power_board/libraries/Resistor_SMD.pretty/R_1206_3216Metric.kicad_mod": {
+   "bytes": 2055,
+   "sha256": "f45a0f7c60b15463e1126a75a9ff484349ecd1861de62f1cbff41574e03b7643"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/power_board/libraries/Resistor_SMD.pretty/R_2512_6332Metric.kicad_mod": {
+   "bytes": 2053,
+   "sha256": "a3a0a11d7a570eb6e8f456699f29a465e3a45980b89223ea253a94e5779102d9"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/power_board/libraries/TerminalBlock_Phoenix.pretty/TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal.kicad_mod": {
+   "bytes": 4814,
+   "sha256": "3e5979c3588fed5d72b8f067cf123c52151009c63e4c4a34fca22441db16c9d0"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/power_board/libraries/TerminalBlock_Wuerth.pretty/Wuerth_REDCUBE-THR_WP-THRSH_74651195_THR.kicad_mod": {
+   "bytes": 7316,
+   "sha256": "a4a4742fa5299d6b07abd577a0af3cca2a5fe9483701f95388279bc0e22e5257"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/power_board/libraries/TestPoint.pretty/TestPoint_2Pads_Pitch2.54mm_Drill0.8mm.kicad_mod": {
+   "bytes": 4570,
+   "sha256": "1cf918a1e0e24538a4f5a8896d7d226ab7dec06465eef51544f49adc94ed66cf"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/power_board/libraries/TestPoint.pretty/TestPoint_Pad_D2.0mm.kicad_mod": {
+   "bytes": 1845,
+   "sha256": "075c8efad44dc51dedc947dbb0c586ddfdca34600187cc8ae1a8385e02c6a155"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/power_board/libraries/Varistor.pretty/RV_Disc_D21.5mm_W5.4mm_P10mm.kicad_mod": {
+   "bytes": 4014,
+   "sha256": "4cff9b68656d352a4464fcebee9d3d1bf4027c74cd6febfd315b624341132bfd"
+  },
+  "examples/sic-buck-400v-200v-5kw/kicad/power_board/sym-lib-table": {
+   "bytes": 174,
+   "sha256": "3e23ccaa2d3e066fccc13f57afb9b855364742bbf393dd419199b4953dbf1580"
+  },
+  "examples/sic-buck-400v-200v-5kw/manufacturing/control_board/export-manifest.json": {
+   "bytes": 17383,
+   "sha256": "c06d80de9b5fabe1fdabd25964492bc6ed3058de4d69a05902a3a5502caf42d8"
+  },
+  "examples/sic-buck-400v-200v-5kw/manufacturing/power_board/export-manifest.json": {
+   "bytes": 20973,
+   "sha256": "328be6c26224065aa19f32db417002cbc3dfbc22e7d98e73becc53624d306173"
+  },
+  "examples/sic-buck-400v-200v-5kw/releases/v2/README.md": {
+   "bytes": 422,
+   "sha256": "f9fff132574486c0a2a37929d0107834614c2bfd4eaddd712ac1ff8224476744"
+  },
+  "examples/sic-buck-400v-200v-5kw/releases/v2/kicad/control_board/AIPE_SiC_Buck_Control.kicad_dru": {
+   "bytes": 7924,
+   "sha256": "3340d095cc8669cbbdfc7aeddaa5394a7a5153b5c467dd48a8b43e9ca2b2b268"
+  },
+  "examples/sic-buck-400v-200v-5kw/releases/v2/kicad/control_board/AIPE_SiC_Buck_Control.kicad_pro": {
+   "bytes": 18100,
+   "sha256": "0b498cddaa018e8d0d6e494231d4fd6007ac6b2386d58683feacbb09542e2b66"
+  },
+  "examples/sic-buck-400v-200v-5kw/releases/v2/kicad/power_board/AIPE_SiC_Buck_Power.kicad_dru": {
+   "bytes": 17458,
+   "sha256": "fa1e1576dd949d75fc3cb5f614aa203697a31e0b3d2d5d73058ab49599fadbf0"
+  },
+  "examples/sic-buck-400v-200v-5kw/releases/v2/kicad/power_board/AIPE_SiC_Buck_Power.kicad_pro": {
+   "bytes": 14767,
+   "sha256": "f8f5a1d79c55c2695c3b8b353e0a0d66371afe7c2350dc6f5bbfc892a81a6082"
+  },
+  "examples/sic-buck-400v-200v-5kw/releases/v2/manufacturing/control_board/netlist.xml": {
+   "bytes": 369305,
+   "sha256": "dc45e42a253b94d33a6035661b35f3bb19c57b636f60a77c7149c07267a76150"
+  },
+  "examples/sic-buck-400v-200v-5kw/releases/v2/manufacturing/power_board/netlist.xml": {
+   "bytes": 380280,
+   "sha256": "32b507ee3c65f0b54767f8ba872849b12972e46aaba0e22dceddb6facbedda2d"
+  },
+  "examples/sic-buck-400v-200v-5kw/review/architecture_comparison.md": {
+   "bytes": 18490,
+   "sha256": "1df4796563be82a8bf43e8afe5e7b6c95af831a8d3cbb0def5058c2fded8e620"
+  },
+  "examples/sic-buck-400v-200v-5kw/review/design_report.md": {
+   "bytes": 65852,
+   "sha256": "863469cf3947df4fca053ad4addeee2bbf1fbe86c88533708384262f86ce496d"
+  },
+  "examples/sic-buck-400v-200v-5kw/review/floorplan_candidates_control.md": {
+   "bytes": 6085,
+   "sha256": "d6552d6c02281da76977a1c277bed28948421639e6f3b93e14ff7161b51674ee"
+  },
+  "examples/sic-buck-400v-200v-5kw/review/floorplan_candidates_power.md": {
+   "bytes": 17782,
+   "sha256": "b23ef14b8dd50da9f5c39912530f00df3ed61545b3fdbbba7f6beebb99b475ef"
+  },
+  "examples/sic-buck-400v-200v-5kw/review/knowledge_utilisation_report.md": {
+   "bytes": 128691,
+   "sha256": "6cab52bfb19f1f9b86f7821a4f2695e5622d97bf5cbaebf94f33e82dd61b0ff5"
+  },
+  "examples/sic-buck-400v-200v-5kw/review/v1_v2_comparison.md": {
+   "bytes": 22684,
+   "sha256": "e5b542afcea9c2d46fedbf7dc76d1f0901bbf0164ea53e2f0665c201482b7d83"
+  },
+  "examples/sic-buck-400v-200v-5kw/review/v2_v21_comparison.md": {
+   "bytes": 44937,
+   "sha256": "a27189154290c4a24bb4ce9bffd5b39127bea94fb01c0b0992bbbc0558b2ea64"
+  },
+  "examples/sic-buck-400v-200v-5kw/simulation/results/campaign_summary.json": {
+   "bytes": 204120,
+   "sha256": "2d8e9a924ba63c59d4456af22065fda64ee00e1f0d2fdac06a0175e825aafcf0"
+  },
+  "examples/sic-buck-400v-200v-5kw/simulation/simulation_report.md": {
+   "bytes": 49888,
+   "sha256": "f938e5a31aa90c470038a51da9acf54b5db6b18c7823a417462c2fc84e15684c"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/drc/20261010T095008Z-drc-2d4f0852/run.json": {
+   "bytes": 6424,
+   "sha256": "86532a0af11f59785da9e53889284f8a2920aeb4c1fb3a4561c1f2f00c5ac00f"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/drc/20261010T095403Z-drc-01aa941f/run.json": {
+   "bytes": 6424,
+   "sha256": "87a79f7ccd66ecbb1f3fbf710867ac7ac5beceb5c457cf7ccac961cdc87982dd"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/drc/20261010T095632Z-drc-65b063fd/run.json": {
+   "bytes": 6424,
+   "sha256": "53fdb9000f7155ace885d7d777fc069fafff05eb3b93c9577f49f68a7c0d958e"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/drc/20261010T100209Z-drc-0e2c73a3/run.json": {
+   "bytes": 6423,
+   "sha256": "cd5b3fb260e3243d5ce4a0f9459fdb87c76f93004cbc00a223ee3602f8417a64"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/drc/20261010T100430Z-drc-b9d2ff6e/run.json": {
+   "bytes": 6423,
+   "sha256": "14a45bc722d36d09575068c24d5d8c83778c08124522be9dc31bcf5c868d0078"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/drc/20261010T100745Z-drc-216d7f09/run.json": {
+   "bytes": 6423,
+   "sha256": "398589acc9465ea24f2067bc3afefecb24653c0c4b64884bb851256f4d87bac4"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/drc/20261010T101016Z-drc-d09b58de/run.json": {
+   "bytes": 6423,
+   "sha256": "4082b7a4b4f517503db74e1d2422e4dce54d89c39d52f2148f6d88ce886f0049"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/drc/20261010T103701Z-drc-c86708ed/run.json": {
+   "bytes": 6423,
+   "sha256": "a0cee080c279e325f6ee20ddac1f132ccd03dbb8fb8a53afc5f98df2de06bf1d"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/drc/20261010T104013Z-drc-7a5fd84b/run.json": {
+   "bytes": 6423,
+   "sha256": "a473c29cf55f5ccf4ec6d672437348e8bab57b5a3c0047ada64768378a52705b"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/drc/20261010T115256Z-drc-a50a437d/run.json": {
+   "bytes": 6423,
+   "sha256": "7297c054eeff08e2105ef276bbc870345744ced11b0e3cf3b7de0bf2b71a89d4"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/drc/20261010T121039Z-drc-9b888e10/run.json": {
+   "bytes": 6620,
+   "sha256": "a0c2bf55be81b3881fd0f97b3e03b2fde3095386a2bc3f44437fcc493228555e"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/drc/20261010T121905Z-drc-a1dd1df7/run.json": {
+   "bytes": 6619,
+   "sha256": "4c48453f227896652b439d621af929653567e752b48d2b1912b8fb398994280e"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/drc/20261010T122600Z-drc-c21b5b48/run.json": {
+   "bytes": 6619,
+   "sha256": "825b7bcebc1e56398c8d3768ad109dc4eaf017b69ffee70bc0a52d7c7527e7e4"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/drc/20261010T123516Z-drc-5e640e18/run.json": {
+   "bytes": 6619,
+   "sha256": "011b73dc09941d6899713e0959a226d98d80f59b4fd421e2a682720e21f091cb"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/drc/20261010T130453Z-drc-bba2efd3/run.json": {
+   "bytes": 6619,
+   "sha256": "eb6fa2aa6d0e340e93278360c599f9d527511761b92276ba7d7e4d8b4348419a"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/drc/20261010T130930Z-drc-66a3f1bd/run.json": {
+   "bytes": 3016,
+   "sha256": "69890e55336bf59b7e6a4de185812a3df8ccb2f1880701e72c416ee69fa35863"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/drc/20261010T131253Z-drc-4517850e/run.json": {
+   "bytes": 3016,
+   "sha256": "cfb9298f243ae69bc3ced75d1f9f63f07327a70ac6e518a20aa29a068dd3c1f4"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/drc/20261010T131536Z-drc-a532be8f/run.json": {
+   "bytes": 6619,
+   "sha256": "7c1fd0cd46072e05a607490c7f745e4849b5bf37b83744822238929c2e8b62e8"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/drc/20261010T131707Z-drc-be0bc838/run.json": {
+   "bytes": 3016,
+   "sha256": "94684a027da5c973d3f0593a357d4a900d12b7f3c8583bc36a27600d199683c8"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/drc/20261010T132525Z-drc-8438e7e8/run.json": {
+   "bytes": 6617,
+   "sha256": "6bb288ddd02879ab3a29f18eeb35397fb915e565ffac922a35fe89546e643134"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/drc/20261010T133943Z-drc-a0e8bc55/run.json": {
+   "bytes": 6617,
+   "sha256": "c72b91662ff938b8fe6dc9b51bb21af3785c9bbafe5b37ec0ac8dce39c4d5954"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/drc/20261010T140144Z-drc-7c8ca789/run.json": {
+   "bytes": 6617,
+   "sha256": "4b7cec45492861c8ca17089370c63ee3580f4e03ad4acb921b6059c43fd9c502"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/drc/20261010T141539Z-drc-a497f454/run.json": {
+   "bytes": 6617,
+   "sha256": "8e27aa20ff8844967fbb1d0f5b9cac46b6d900a49433d77f6b3c045cffbb5693"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/drc/20261010T141722Z-drc-0be35e58/run.json": {
+   "bytes": 8249,
+   "sha256": "a92e63eda9d3c81cee7ddab8131f6ff1c97065012106cc786ea0fd521ac1b6a3"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/drc/20261010T144524Z-drc-cff30798/run.json": {
+   "bytes": 6617,
+   "sha256": "bb603a009f180e5b56b13d8565ee95b2713272d6eeb32e0c6c31a2526467ef6d"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/drc/20261010T144718Z-drc-6798d486/run.json": {
+   "bytes": 6617,
+   "sha256": "045a515b54de04d7e1a8930a6d06fb30b8c02b7a9856f0513076836d24c384ee"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/drc/20261010T154954Z-drc-48a5e8dc/run.json": {
+   "bytes": 8249,
+   "sha256": "13376d75ea8ee300e9dc364866a7729d1b7f5f29b989f842fbac4395d7a5744c"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/drc/20261010T162814Z-drc-d0cd1bee/run.json": {
+   "bytes": 8249,
+   "sha256": "8ba85211ade1675a2a48a76ff28c8c0050d87f288b4f5be34ed53c049a48f758"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/drc/20261010T164654Z-drc-ccea4530/run.json": {
+   "bytes": 8249,
+   "sha256": "7f705dc99d6ac305c843bad24435cebad254d6ebc0a95e7fb837283f85b565f8"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/drc/20261010T173359Z-drc-d790e947/run.json": {
+   "bytes": 6617,
+   "sha256": "79b8f84b455c319e12c056c4f0fd5241b8a50e9852e4233469046f3f5b0476f2"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/drc/20261010T175431Z-drc-83944c7f/run.json": {
+   "bytes": 6617,
+   "sha256": "93a7f3a57e3860c867343320c57ff0c21ff1a871ff19ed87529a1ff766b76f46"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/drc/20261010T191929Z-drc-4e5fe800/run.json": {
+   "bytes": 8377,
+   "sha256": "788400d1d4b2f48132d812427bc62c3f5e11c4cf47fb2b63a2187313ee7a84d3"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/drc/20261010T205007Z-drc-a96f9f56/run.json": {
+   "bytes": 8376,
+   "sha256": "feaaf3d9413e28375cb20c8482ee1c50e603f279d61b6718fab76d9cdfe16277"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/drc/20261010T211948Z-drc-ddcc4a17/run.json": {
+   "bytes": 8376,
+   "sha256": "5d9740ef7c0b16a335f0f0dc3d557d26cddc4c0aaa14e5f884f5796b172a26db"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/drc/20261010T214849Z-drc-d7273d66/run.json": {
+   "bytes": 8376,
+   "sha256": "e165ab330ec2232cb941e16bb168272eac9f9691041384d232df4e6e284adafa"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/drc/20261010T223206Z-drc-5b8fb6d1/run.json": {
+   "bytes": 8375,
+   "sha256": "d97a7eaba9fc8750515d6006f519fa5ec4ae41df3ec26f5a5da1e36ee62a3cd5"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/drc/20261010T224421Z-drc-7cc06185/run.json": {
+   "bytes": 6617,
+   "sha256": "d2b1de168de042e299546060c3af41b4f2b07c3c1cef64e78789eb3d871ae048"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/drc/20261010T230400Z-drc-a401f5ad/run.json": {
+   "bytes": 6617,
+   "sha256": "d15d3e42fa421d40656792438c3e808b381beeaf5a14deaa0337f333ef64c98a"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/drc/20261010T233115Z-drc-2e44897b/run.json": {
+   "bytes": 6617,
+   "sha256": "920414cc027ab9c23b4da8e28ef56926f3a968f0d48c655b7f81610401f017f2"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/drc/20261011T000151Z-drc-24e8731d/run.json": {
+   "bytes": 6617,
+   "sha256": "ab0537da4ab82f08ca9981cc901ba8bce34c11a9a8a7ab2677a9c280d1499a31"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/drc/20261011T002742Z-drc-0d33d344/run.json": {
+   "bytes": 6617,
+   "sha256": "13fe984128b1e0ff685a30c428475c1994459956a2b789ce506efd8898cab368"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/drc/20261011T010622Z-drc-a0059690/run.json": {
+   "bytes": 8373,
+   "sha256": "8992a3cd38395ec39156d4e0a6f2f525ee0551b893665de45ddcebc6066cf4ee"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/drc/20261011T013853Z-drc-22d35aba/run.json": {
+   "bytes": 8373,
+   "sha256": "ce41b2432dfbfe2417f4debe3bd47180d196b9a2e1f88b0cfaaf9f515e85ff3d"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/drc/20261011T015623Z-drc-280475df/run.json": {
+   "bytes": 8373,
+   "sha256": "94d64e77944d82c63e20f83959f7000e94afb40f53ccb4e15879898b384362f4"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/drc/20261011T021012Z-drc-0ebee900/run.json": {
+   "bytes": 8373,
+   "sha256": "f9faab91a1e74bce95b169862fa46a3dc839af1c4c8d90b153650c58b12bf05a"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/drc/20261011T021018Z-drc-b9c91de5/run.json": {
+   "bytes": 6617,
+   "sha256": "a48705076a15b0e06768b44523ac281bb099517cdd3f9775d132f70fbeaea3f9"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/drc/20261011T050201Z-drc-70f9facd/run.json": {
+   "bytes": 8373,
+   "sha256": "87743da00dd50fcac2258a91b4ebc0bdd37e479258ac2021b48c1be6fe45b2c1"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/drc/20261011T051014Z-drc-b9164471/run.json": {
+   "bytes": 6617,
+   "sha256": "cc6fe3802de65bdb1026eac64826cdc8b99e9bed852cf1e881b54a578f7c994d"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/drc/20261011T051246Z-drc-f801ed3c/run.json": {
+   "bytes": 6617,
+   "sha256": "3278007dc3ec923aec66318e0cc230ecb2cb676c5b5e831d8bcca831e3316806"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/drc/20261011T053341Z-drc-ba043c49/run.json": {
+   "bytes": 8375,
+   "sha256": "438b9d5a4cf420fad6e3be41ba8e9b330b4b6d4f1ebda7fb3af2b65ba37386bc"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/drc/20261011T054445Z-drc-d0914d79/run.json": {
+   "bytes": 8373,
+   "sha256": "8ba85308262459e4f9766288c7f3804108d019a2fe149da38d6c87b697812c49"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/drc/20261012T081528Z-drc-6094e0f4/run.json": {
+   "bytes": 6510,
+   "sha256": "31a2508140be7040c93e22fa3876d74acce7c733a41c67e22c9a6b9c3f37ebe7"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/drc/20261012T084327Z-drc-7f07f983/run.json": {
+   "bytes": 6510,
+   "sha256": "6baea7053223d39d2dc40a206c05fba2c57b7ad2cfb2541780198579cf3d2e73"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/drc/20261012T084719Z-drc-93962d5d/run.json": {
+   "bytes": 7850,
+   "sha256": "34e3c991b54966b314b44cb1a4a65be744f1cb0b56607e2c6ec1e7538906f60e"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/drc/20261012T090308Z-drc-8fd50803/run.json": {
+   "bytes": 7850,
+   "sha256": "4fbeac9e00ebf8f193ba55eb1971006ef8ec85f72173ed17513a34affa546a5f"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/drc/20261012T100423Z-drc-8b9e64d1/run.json": {
+   "bytes": 7850,
+   "sha256": "6a0c5f927d021093584babad8ca5576d1b3cea0fdca63cc9a74e010acdf63466"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/drc/20261012T101142Z-drc-88c7c9c4/run.json": {
+   "bytes": 6510,
+   "sha256": "4929af18706a20f79736cf7eb36090a58253bae9b226b758d71ea301a17e23f9"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/drc/20261012T103755Z-drc-0a4fa5cf/run.json": {
+   "bytes": 6510,
+   "sha256": "ad5867d40c6a56e9f438b66b2bc9272aa0056506e37cb55e7e6a30b8c53d6f49"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/drc/20261012T114513Z-drc-3461f467/run.json": {
+   "bytes": 6510,
+   "sha256": "b962b4689a2a047d0c7e5f9552acb749ade30c187eb32944c19de5420182cb22"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/drc/20261013T024539Z-drc-e941258a/run.json": {
+   "bytes": 7850,
+   "sha256": "d625400fc461889134e68daa2deae238f7bb6d79172b1a869ef1a6b8cf4252eb"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/drc/20261013T025014Z-drc-00261cdf/run.json": {
+   "bytes": 7850,
+   "sha256": "9a422ed900bb8cc650bbf5d5924473b8d7c604001387082632d2cfc8098721cb"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/drc/20261013T025223Z-drc-49621aed/run.json": {
+   "bytes": 7850,
+   "sha256": "d3d96826354ad6b8f9dab2ed077da85cbb3ffeae41333c541a8ba7e2db6d2ac7"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/drc/20261013T025336Z-drc-9e264fbb/run.json": {
+   "bytes": 7850,
+   "sha256": "1aa339a536a54483f610cbade6a897229551245f310c000e17469bfa5a44e94e"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/drc/20261013T025348Z-drc-c914b026/run.json": {
+   "bytes": 6510,
+   "sha256": "c8723f7012a4f4c8dcdac15cda34c259dbace0384acf5c3b55a775957be63ae5"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/drc/20261013T025733Z-drc-f80674d8/run.json": {
+   "bytes": 7850,
+   "sha256": "3d8e5af794fe9c855c880b7de9d7d779687e77fefb746dd92d8fe4259cd4ba7b"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/drc/20261013T030548Z-drc-17e7ad01/run.json": {
+   "bytes": 7850,
+   "sha256": "de68b8f4db73017ba6adc737869bd36f71f7aaf80c7557a5293c6bf60de1ff8e"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/drc/20261013T030548Z-drc-728033b1/run.json": {
+   "bytes": 6510,
+   "sha256": "ceaa3b68eb7fb61d1aec4272f0b02d4ddbf615d81d81a615bdd456a5112b390a"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/drc/20261013T031237Z-drc-2a82689c/run.json": {
+   "bytes": 6510,
+   "sha256": "a72536e74553f678a9a1655a8b049117159c43a0bcbc01cdf0ea070d38e75c9b"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/drc/20261013T031237Z-drc-da17ab0f/run.json": {
+   "bytes": 7850,
+   "sha256": "e5ddad50d27220a4554592f4f1fc08c53bfb8eee28d48a052cd0515365f6c6d5"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/drc/20261013T031652Z-drc-1e1fb73b/run.json": {
+   "bytes": 7850,
+   "sha256": "649a4c75f5aa61570b0716a18d56713ff89f03f5a8e799aa72d5ae4e1e5e5183"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/engineering_checks/layout_metrics_control.json": {
+   "bytes": 93047,
+   "sha256": "aa7c9a9a558e1ebea09c01eacc45bdf55dd529bbd5da366769212fc1fda14449"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/engineering_checks/layout_metrics_power.json": {
+   "bytes": 130856,
+   "sha256": "ccdb0b6a8662ceac92a3966377eff64381f0e44721648955bb608e7d9df69e1b"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/engineering_checks/layout_spec_control.json": {
+   "bytes": 7096,
+   "sha256": "4feb54edf284feb963f4694041b62d6ac28dd9c58ae3dc9c883944fc8b6217e2"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/engineering_checks/layout_spec_power.json": {
+   "bytes": 15156,
+   "sha256": "2a41c0791d11d043177bdbb6d9d1b249a46158dcd86298ac0383a693d72e4ec3"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/environment/v2-pipeline-smoke.json": {
+   "bytes": 5523,
+   "sha256": "dde25a286c8e907495319353b4f6bdee93d7dd59049c23f714b3b505c0167ee4"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/erc/20261010T065851Z-erc-1c9f84ae/run.json": {
+   "bytes": 7998,
+   "sha256": "9905c2d8498bd6246db0591aa63fcff3263d0aaa01399f36844d31d0d5089650"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/erc/20261010T065853Z-erc-ab73d1a3/run.json": {
+   "bytes": 6372,
+   "sha256": "2dea3c152eeca83c1a4e919ee25feb56a464f0731f7ee609c8f1eb16c7973cfd"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/erc/20261010T070357Z-erc-a2f64724/run.json": {
+   "bytes": 7998,
+   "sha256": "83bd23bc977e19a894cb56bf2d61c75d18af3471b991da98afa2112a3ae04e5d"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/erc/20261010T070358Z-erc-fa11d0de/run.json": {
+   "bytes": 6372,
+   "sha256": "88ea823bde80beca29431225bfbd73501ea5306ba8169e8682bcf811878a2fac"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/erc/20261010T071810Z-erc-b207ac59/run.json": {
+   "bytes": 6372,
+   "sha256": "9940c2da8b2c987e0fae7dd982f12a182373d1665d2fbc9b7720a13b301a49fb"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/erc/20261010T165430Z-erc-eae59997/run.json": {
+   "bytes": 8285,
+   "sha256": "c7820905c3cdedb33f9c9d502155f527b19a2c45cac53b7f9989c9cde269513e"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/erc/20261010T165532Z-erc-02a2619f/run.json": {
+   "bytes": 8285,
+   "sha256": "39521d006379483cd3b73b9fc1de2a1f4e5083d308b3170f2a013e6c0af7bccb"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/erc/20261012T065854Z-erc-9a615aee/run.json": {
+   "bytes": 8284,
+   "sha256": "9c7efe788c692eb7e2927588853304b064869b18052bdbf785bd42fa921d9719"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/erc/20261012T065904Z-erc-fc90d436/run.json": {
+   "bytes": 6528,
+   "sha256": "cdab128f31c8e138b209930c027bec7ace6afe42c498fe27b80a6ed7a91a7f82"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/erc/20261012T075113Z-erc-df18ce6e/run.json": {
+   "bytes": 7761,
+   "sha256": "bbb230c9d0cd3b02f9e531b021694abb5a8430e54d715cfd8495b4bfde374481"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/erc/20261012T075120Z-erc-7a14cacb/run.json": {
+   "bytes": 6421,
+   "sha256": "81cb324ac42ac2d7e458a4af4cd099fcd3d2633de59d5109267d0936ed5299b2"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/erc/20261012T094955Z-erc-c574a866/run.json": {
+   "bytes": 7761,
+   "sha256": "7734379c2817ca8b99ef01cd326240d5fba053d67a1691c6c54c645b77d31b59"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/erc/20261012T095007Z-erc-caa10a79/run.json": {
+   "bytes": 6421,
+   "sha256": "342ca55801ef64ad1d30e79dcdfc5ab0a06131b743209362c5512b0560b75d85"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/erc/20261013T024034Z-erc-3a22e857/run.json": {
+   "bytes": 7761,
+   "sha256": "bdade2f5d8de399e300ac3b63dc3e222119a5f9b78578f4d123f95c60840a023"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/erc/20261013T024039Z-erc-b5e1301a/run.json": {
+   "bytes": 6421,
+   "sha256": "7454051073a867be3ea9a706f87f7e592e9c34129f1e092de912d40c23b638a6"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/erc/20261013T030310Z-erc-5d21e21b/run.json": {
+   "bytes": 7761,
+   "sha256": "9bf3e2bc653ad291cb846d0443a62007e9a1078285b83b67ff6a22bff2d555d6"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/erc/20261013T030318Z-erc-a0bc49f9/run.json": {
+   "bytes": 6421,
+   "sha256": "add09b4153b66c3678c5a3bb6eba13cca733d2be00c2b852b3505f01e4201672"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/erc/20261013T030835Z-erc-0251a909/run.json": {
+   "bytes": 7761,
+   "sha256": "65ebe6fae51871291194d47fa4d25342589b093ee576c7a0a811bfa41b9c0fa3"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/erc/20261013T030842Z-erc-365fb3dc/run.json": {
+   "bytes": 6421,
+   "sha256": "42d65cb1b2f30bce654f5b985dd8884dd56b225def1fd118ba944f15f372717f"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/known_issues.md": {
+   "bytes": 83484,
+   "sha256": "78545393814b2b4a73d85cf06c9a409789cd8ebdf6c7dc35df210003b6fe4cce"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/optimisation_before_after.md": {
+   "bytes": 40823,
+   "sha256": "8fb0cd379bdb5b9cc1fbb9f15c55f98bd8f7a787d8bc1ccfc9c60fe6577161a6"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/pcb_rule_review.md": {
+   "bytes": 38736,
+   "sha256": "0f863f66525975c3ec5fb4b6c9e36ea819bb0acdf61685cc961453d8f99cd897"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/routing_iterations_control.md": {
+   "bytes": 28593,
+   "sha256": "3c9126992f6cc97fe091e9cc925663cf7119e4b20f23a31be52e089accbc44cd"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/routing_iterations_power.md": {
+   "bytes": 75264,
+   "sha256": "a453961d5a9d03ab023d43bc324e3b567ab96885302f06bf58f83aea4826ee7b"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/routing_progress_control.json": {
+   "bytes": 1068,
+   "sha256": "67b647b7e2610c09da9f8b2bb4df5c763ad2fdf03fe31e1dfc988cf41c8abe65"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/routing_progress_power.json": {
+   "bytes": 1062,
+   "sha256": "4bbdcc5d35054909a34dd74be4d7bbf528cbd19da6949ef691ede5ba10606981"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/v21_validation.md": {
+   "bytes": 28115,
+   "sha256": "bb33233065674b3e694736cb8d8b74c51dc55e0153ad94c00d6233dada08b696"
+  },
+  "examples/sic-buck-400v-200v-5kw/verification/verification-summary.json": {
+   "bytes": 2537,
+   "sha256": "3946f01ef24f200425613150bf56e47154eb5c2020bd7aec4edc0f25fe5650b6"
+  }
+ }
+}

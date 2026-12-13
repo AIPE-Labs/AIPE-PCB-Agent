@@ -2,6 +2,9 @@
 
 netlists uses KiCad Python; evidence uses the host numerical environment.
 This validates review artifacts, never approves hardware release.
+
+Exit codes: 0 verified, 1 a check failed, 3 the V3 example is not in the working tree (archived in 0.2.1; the message
+says how to restore it).
 """
 import argparse,hashlib,json,re,subprocess
 from pathlib import Path
@@ -78,9 +81,11 @@ def evidence():
     p=EXAMPLE/'verification/regression/knowledge.log';record(p);check('knowledge_schema', 'RESULT: PASS' in p.read_text(), '19 older component cache checks skipped; not a fresh part-number certification')
     p=EXAMPLE/'verification/engineering_checks/visual_review.json';v=read(p);record(p)
     check('visual_review_current',v['reviewed'] and all(sha(EXAMPLE/a)==h for a,h in v['files'].items()))
-    historical=['examples/buck-48v-24v-1kw','examples/sic-buck-400v-200v-5kw'];baseline='aa00af1e0be2f9a430c4a2953f55e146dfde30dc'
-    changed=subprocess.check_output(['git','diff','--name-only',baseline,'--',*historical],text=True).strip()
-    check('historical_designs_unchanged',not changed,changed)
+    # the older designs must be as recorded: every file kept from them matches examples/kept-buck-files.sha256.json
+    # (their generated outputs were archived in 0.2.1, so a git diff against the old baseline would list those as changed)
+    from automation.verification import kept_examples
+    baseline='aa00af1e0be2f9a430c4a2953f55e146dfde30dc';kept=kept_examples.compare()
+    check('historical_designs_unchanged',kept_examples.unchanged(),{k:kept[k] for k in ('missing','added','changed')})
     report=dict(status='CAD_AND_REVIEW_EVIDENCE_VERIFIED' if not findings else 'FAILED',hardware_status='HARDWARE VALIDATION PENDING; RELEASE BLOCKED',
                 baseline_commit=baseline,checks=checks,failed_checks=findings,input_sha256=inputs,
                 scope='Recorded CAD/model/export/document/test evidence only. No hardware release or human engineering approval.')
@@ -90,4 +95,6 @@ def evidence():
 
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('stage',choices=['netlists','evidence']);a=p.parse_args();globals()[a.stage]()
+    from automation.sic_v3.archived import require_example
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('stage',choices=['netlists','evidence']);a=p.parse_args()
+    require_example(EXAMPLE);globals()[a.stage]()
