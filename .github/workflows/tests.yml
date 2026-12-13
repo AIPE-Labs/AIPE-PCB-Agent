@@ -6,7 +6,10 @@ name: Tests
 #   kicad-tests  - installs KiCad 10 and runs the same suite with AIPE_REQUIRE_KICAD=1: a missing kicad-cli is an error
 #                  and a KiCad-dependent test that skips is a failure (tests/conftest.py), so this job cannot stay green
 #                  while exercising nothing.
+#   manifest     - aipe.yaml against the AIPE-Registry validator at a pinned release, alone and with AIPE-Core's manifest.
+#   quickstart   - what aipe.yaml promises a newcomer: the built wheel in a clean environment, an empty directory, no KiCad.
 # Generating and routing the DAB boards takes tens of minutes per board and lives in dab-boards.yml.
+# release.yml waits for this workflow: a push to main is released only after all jobs here have succeeded.
 
 on:
   push:
@@ -51,3 +54,81 @@ jobs:
           python3 -c "import pcbnew; print('pcbnew', pcbnew.Version())"
       - name: Run the whole suite; KiCad-dependent tests must run, not skip
         run: python3 -m pytest -q -rs
+
+  manifest:
+    name: aipe.yaml passes the AIPE-Registry validator
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: AIPE-Labs/AIPE-Registry
+          ref: v0.3.4
+          path: .registry
+      - uses: actions/checkout@v4
+        with:
+          repository: AIPE-Labs/AIPE-Core
+          ref: v0.1.0
+          path: .core
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r .registry/requirements-dev.txt
+      # Alone: a dependency_not_given warning for aipe.core is expected and is not an error.
+      - run: python .registry/scripts/validate.py aipe.yaml
+      # With the manifest of its one dependency: no diagnostics at all.
+      - name: Together with AIPE-Core's manifest, no diagnostics
+        run: |
+          set -euo pipefail
+          python .registry/scripts/validate.py .core/aipe.yaml aipe.yaml > validation.json
+          cat validation.json
+          python -c "import json; d = json.load(open('validation.json')); raise SystemExit(1 if d['diagnostics'] else 0)"
+
+  quickstart:
+    name: the manifest's quickstart works from the built wheel, in an empty directory, without KiCad
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - name: Build the wheel and install it into a clean environment
+        run: |
+          set -euo pipefail
+          python -m pip install build pyyaml
+          python -m build --wheel
+          python -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install dist/*.whl
+          "$RUNNER_TEMP/venv/bin/pip" list
+      - name: self_test and first_command of aipe.yaml, as written there
+        run: |
+          set -euo pipefail
+          cp aipe.yaml "$RUNNER_TEMP/manifest.yaml"
+          mkdir "$RUNNER_TEMP/empty" && cd "$RUNNER_TEMP/empty"
+          python - <<'PY'
+          import json, os, shlex, shutil, subprocess, time, yaml
+
+          temp = os.environ["RUNNER_TEMP"]
+          quickstart = yaml.safe_load(open(os.path.join(temp, "manifest.yaml")))["quickstart"]
+          env = dict(os.environ, PATH=os.path.join(temp, "venv", "bin") + os.pathsep + os.environ["PATH"])
+          env.pop("PYTHONPATH", None)
+          assert shutil.which("kicad-cli", path=env["PATH"]) is None, "kicad-cli is on this runner; this job must run without KiCad"
+          where = subprocess.run(["python", "-c", "import automation.cli as c; print(c.__file__); print(c.version())"],
+                                 capture_output=True, text=True, env=env, check=True).stdout.split()
+          assert "site-packages" in where[0], where
+          assert f"@v{where[1]}\"" in quickstart["install"], "the install line must name this version"
+          assert f"/blob/v{where[1]}/" in quickstart["entry_points"][0]["url"], "entry points must point at this release tag"
+          assert os.listdir(".") == []
+          for key in ("self_test", "first_command"):
+              started = time.time()
+              done = subprocess.run(shlex.split(quickstart[key]), capture_output=True, text=True, env=env)
+              print(f"{key}: exit {done.returncode} in {time.time() - started:.1f} s: {quickstart[key]}")
+              assert done.returncode == 0, done.stdout + done.stderr
+              if key == "self_test":
+                  print(done.stdout)
+                  assert "NOT shown: no KiCad file was generated, no ERC or DRC was run" in done.stdout and "FAIL" not in done.stdout
+              else:
+                  described = json.loads(done.stdout)
+                  assert described["version"] == where[1] and described["import_name"] == "automation"
+          assert os.listdir(".") == [], "the declared commands must not write into the current directory"
+          PY

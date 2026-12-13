@@ -1,5 +1,40 @@
 # Changelog
 
+## 0.3.0 - 2026-12-13
+
+### Added
+- Command line `aipe-pcb`: `describe` (commands, what each needs, inputs, outputs and exit codes as JSON), `doctor`
+  (what is installed: Python, KiCad 10, optional packages, a checkout), `self-test`, and `new-project` (the DAB
+  requirement files in a directory of your own, optionally with a design run's device selection).
+- `aipe-pcb self-test` runs from an installed wheel in an empty directory without KiCad: 22 checks, 19 of them
+  against values that do not come from this code (IEC 60664-1 table rows, hand-solved router cases, footprint counts
+  measured by KiCad, values of the requirement files), 3 against stored digests. It ends by saying that no KiCad file
+  was generated and no ERC or DRC was run.
+- The wheel now carries the DAB requirement files (`automation/dab_v1/template`, kept identical to
+  `examples/dab-10kw/requirements` by a test).
+- `aipe.yaml`: `quickstart` (one install line from the release tag, self-test, first command) and five `tasks`.
+- CI: the manifest is validated with the AIPE-Registry validator (v0.3.4), alone and together with AIPE-Core's; a job
+  installs the built wheel into a clean environment and runs the manifest's self-test and first command in an empty
+  directory on a runner without KiCad.
+- `.github/workflows/release.yml`: after the `Tests` workflow has succeeded for a push to `main`, a version in
+  `pyproject.toml` that has a changelog section and no tag yet is tagged and released automatically. A tag is never
+  moved or deleted by it.
+
+### Changed
+- Releases are no longer made by hand: merging a pull request that raises the version releases it.
+- README and manifest state that the wheel installs a top-level package named `automation`, and which commands work
+  from the wheel and which need a clone of the repository.
+
+### Known and unchanged
+- The board generators, the knowledge base and the tests need a clone of the repository; only `self-test`,
+  `describe`, `doctor` and `new-project` work from the installed wheel.
+- `automation/sic_v3/verify_package.py` cannot run since 0.2.1: the V3 example it verifies was archived out of the
+  working tree, and its comparison of the older examples with a baseline commit would report the archived files as
+  changed. This is unrelated to the design; the check is kept and will be re-based in a later release.
+- `status` stays `experimental` and `maturity` stays `prototype`: commands and file formats may still change between
+  releases without a migration note, and the documented case (the DAB boards) runs end to end in CI with open
+  connections reported.
+
 ## History rewritten - 2026-12-10
 
 The history of this repository was rewritten once to remove a personal file-system path. No version number changes.
