@@ -70,9 +70,11 @@ def describe() -> dict:
                          'summaries; stdout is one JSON object, progress goes to stderr',
                  needs=need(False, True), outputs=['DIR/<board>/ (KiCad project)', 'DIR/design/', 'DIR/pcb/', 'DIR/verification/', 'DIR/manufacturing/<board>/',
                                                    'DIR/summary_<board>.json', 'DIR/summary.json', 'DIR/.work/ (stage records, router checkpoints; may be deleted)'],
-                 options={'--time-budget': 'seconds of routing per board after which the router stops, still pours, fills and saves (default 2700)',
+                 options={'--time-budget': 'seconds of routing per board after which the router stops, still pours, fills and saves; default per board '
+                                           'in "default_time_budget_s"; build prints the budget it uses on stderr and echoes it in routing.budget',
                           '--stages': 'some of schematic,floorplan,copper,route,verify in that order; fewer than all gives outcome partial',
                           '--resume': 'skip the stages whose records under DIR/.work/<board>/ still describe the files on disk'},
+                 default_time_budget_s={'primary-power': 6000.0, 'secondary-power': 6000.0, 'control': 2700.0},
                  exit_codes=outcomes),
             dict(command='aipe-pcb verify --project-dir DIR --board BOARD|all',
                  purpose='ERC, DRC with schematic parity, netlist equality, exports and the summaries for boards that already exist in DIR',
@@ -151,7 +153,7 @@ def run_contract(args) -> int:
         elif args.work_budget is not None:
             payload, code = dict(outcome='refused', reason='--work-budget is not available in this release: the router is stopped by '
                                  '--time-budget (seconds) only; the work it did is reported as routing.expansions'), 2
-        elif args.time_budget <= 0:
+        elif args.time_budget is not None and args.time_budget <= 0:
             payload, code = dict(outcome='refused', reason='--time-budget must be a positive number of seconds'), 2
         else:
             payload, code = contract.build(project, boards_of(args.board), stages, args.time_budget, args.resume)
@@ -221,7 +223,8 @@ def main(argv=None) -> int:
     bld = sub.add_parser('build', help='generate boards in DIR and verify them; stdout is one JSON object, the exit code is the outcome')
     bld.add_argument('--project-dir', required=True)
     bld.add_argument('--board', required=True, choices=choices)
-    bld.add_argument('--time-budget', type=float, default=2700.0, help='seconds of routing per board after which the router stops, pours and saves (default 2700)')
+    bld.add_argument('--time-budget', type=float, default=None, help='seconds of routing per board after which the router stops, pours and saves '
+                     '(default per board: 6000 for the power boards, a safety net their router does not reach; 2700 for the control board)')
     bld.add_argument('--work-budget', type=int, default=None, help='not available in this release')
     bld.add_argument('--stages', default='schematic,floorplan,copper,route,verify', help='a leading or trailing part gives a partial build')
     bld.add_argument('--resume', action='store_true', help='skip the stages whose records and files are unchanged')

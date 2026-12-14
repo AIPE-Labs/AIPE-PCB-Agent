@@ -9,8 +9,8 @@ on:
   workflow_dispatch:
     inputs:
       time_budget:
-        description: Router time box per board in seconds
-        default: "2700"
+        description: Router time box per board in seconds (empty = the per-board defaults of aipe-pcb build)
+        default: ""
   pull_request:
     paths:
       - automation/dab_v1/**
@@ -47,7 +47,7 @@ jobs:
           set -uo pipefail
           code=0   # the shell runs with -e: an outcome other than 0 must reach the check below, not end the step
           python3 -m automation.cli build --project-dir examples/dab-10kw --board ${{ matrix.board }} \
-            --time-budget ${{ github.event.inputs.time_budget || '2700' }} > "$RUNNER_TEMP/build.json" || code=$?
+            ${{ github.event.inputs.time_budget && format('--time-budget {0}', github.event.inputs.time_budget) || '' }} > "$RUNNER_TEMP/build.json" || code=$?
           echo "build exit code $code"
           python3 - "$RUNNER_TEMP/build.json" "$code" ${{ matrix.board }} <<'PY'
           import json, pathlib, subprocess, sys
@@ -61,6 +61,13 @@ jobs:
           assert payload["routing"]["expansions"] > 0 and payload["routing"]["stopped_by"] in ("completed", "wall_time_limit")
           assert payload["routing"]["connections_total"] > payload["routing"]["connections_open"] >= 0
           assert (payload["outcome"] == "generated_clean") == (not payload["not_clean_reasons"])
+          # Regression reference of the example's power boards: their router finishes on its own, so the copper must be
+          # the recorded one on any runner. A run cut by the time limit, or other counts, fails here.
+          recorded = {"primary-power": (2501, 436, 26), "secondary-power": (2598, 449, 23)}
+          r = payload["routing"]
+          if board in recorded:
+              assert r["stopped_by"] == "completed", r
+              assert (r["tracks"], r["vias"], r["connections_open"]) == recorded[board], (r["tracks"], r["vias"], r["connections_open"])
           root = pathlib.Path("examples/dab-10kw")
           # the router's own record of its work, for calibrating a work budget (the artifact holds the whole report)
           report = json.loads((root / "pcb" / f"routing_report_{board}.json").read_text())
@@ -86,7 +93,7 @@ jobs:
           set -uo pipefail
           code=0   # the shell runs with -e: an outcome other than 0 must reach the check below, not end the step
           python3 -m automation.cli build --project-dir examples/dab-10kw --board ${{ matrix.board }} --resume \
-            --time-budget ${{ github.event.inputs.time_budget || '2700' }} > "$RUNNER_TEMP/resume.json" 2> "$RUNNER_TEMP/resume.log" || code=$?
+            ${{ github.event.inputs.time_budget && format('--time-budget {0}', github.event.inputs.time_budget) || '' }} > "$RUNNER_TEMP/resume.json" 2> "$RUNNER_TEMP/resume.log" || code=$?
           grep -c "reused" "$RUNNER_TEMP/resume.log"
           python3 - "$RUNNER_TEMP/build.json" "$RUNNER_TEMP/resume.json" "$code" <<'PY'
           import json, pathlib, sys

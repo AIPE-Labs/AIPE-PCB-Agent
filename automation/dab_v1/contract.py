@@ -33,7 +33,11 @@ EXIT = dict(generated_clean=0, failed=1, refused=2, not_executed=3, generated_no
 WORST_FIRST = ('failed', 'generated_not_clean', 'partial', 'generated_clean')
 STAGES = ('schematic', 'floorplan', 'copper', 'route', 'verify')
 NOT_CLEAN = ('open_connections', 'erc_errors', 'erc_warnings', 'drc_errors', 'drc_warnings', 'schematic_parity')
-DEFAULT_TIME_BUDGET_S = 2700.0
+# Wall-time limit of the router per board, in seconds.  For a board whose router finishes on its own (both power boards:
+# 1336 to 2278 s of routing for the same copper on GitHub runners of one kind) the limit is a safety net and sits well
+# above twice the slowest time seen, so that machine speed does not decide the copper; routing.stopped_by "completed" is
+# the proof in every summary.  The control board's router does not finish inside its limit: its counts depend on the machine.
+DEFAULT_TIME_BUDGET_S = {'primary-power': 6000.0, 'secondary-power': 6000.0, 'control': 2700.0}
 STATEMENT = dict(
     **{'is': 'A CAD statement about the generated files under the recorded rule set: ERC and DRC counts, pad/net equality, export hashes.'},
     is_not='Not a statement that the board is correct, complete or manufacturable. Nothing was fabricated, energised or measured.')
@@ -434,15 +438,18 @@ def precheck(project_dir: Path) -> tuple[dict | None, dict]:
     return None, found
 
 
-def build(project_dir: Path, boards: list, stages: list, time_budget: float, resume: bool) -> tuple[dict, int]:
+def build(project_dir: Path, boards: list, stages: list, time_budget: float | None, resume: bool) -> tuple[dict, int]:
     stop, found = precheck(project_dir)
     if stop:
         return stop, EXIT[stop['outcome']]
-    print(f'aipe-pcb: router budget: {time_budget:g} s of routing per board (wall time); work budget: none', file=sys.stderr, flush=True)
+    budgets = {board: float(time_budget) if time_budget is not None else DEFAULT_TIME_BUDGET_S[board] for board in boards}
+    for board in boards:
+        print(f'aipe-pcb: {board}: router budget {budgets[board]:g} s of routing (wall time'
+              f'{", given by --time-budget" if time_budget is not None else ", the default of this board"}); work budget: none', file=sys.stderr, flush=True)
     summaries = {}
     with contextlib.redirect_stdout(sys.stderr):  # the generators print progress; stdout belongs to the one JSON object
         for board in boards:
-            log = run_board(board, stages, time_budget, resume, found['tools'])
+            log = run_board(board, stages, budgets[board], resume, found['tools'])
             summaries[board] = board_summary(board, log, found['tools'])
         write_summaries(summaries)
     return call_result(boards, summaries)

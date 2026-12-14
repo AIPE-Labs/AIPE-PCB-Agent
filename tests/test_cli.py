@@ -75,6 +75,10 @@ class DescribeAndDoctorTests(unittest.TestCase):
         standalone = [c['command'].split()[1] for c in data['commands'] if c['command'].startswith('aipe-pcb') and not c['needs']['checkout']]
         self.assertEqual(standalone, ['describe', 'doctor', 'self-test', 'new-project', 'build', 'verify', 'summary'])
         self.assertEqual([c['command'].split()[1] for c in data['commands'] if c['needs']['kicad'] and not c['needs']['checkout']], ['build', 'verify'])
+        from automation.dab_v1 import contract
+        build = next(c for c in data['commands'] if c['command'].startswith('aipe-pcb build'))
+        self.assertEqual(build['default_time_budget_s'], contract.DEFAULT_TIME_BUDGET_S)
+        self.assertNotIn('work-budget', json.dumps(data))  # not offered while it does not exist
         for name, path in data['schemas'].items():
             self.assertEqual(json.loads((ROOT / path).read_text(encoding='utf-8'))['properties']['schema']['const'], name)
         self.assertTrue(all(c['needs']['checkout'] for c in data['commands'] if c['command'].startswith('python -m')))
