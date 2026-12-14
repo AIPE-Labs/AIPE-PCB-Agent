@@ -41,7 +41,7 @@ requirement files, not `examples/`, `knowledge/` or the tests:
 git clone https://github.com/AIPE-Labs/AIPE-PCB-Agent && cd AIPE-PCB-Agent
 python -m pip install -e ".[test]"          # Python 3.10+; numpy, PyYAML, Shapely, SciPy, jsonschema, pytest
 bash automation/setup/install_kicad_ubuntu.sh   # Ubuntu 24.04; elsewhere install KiCad 10 yourself
-aipe-pcb doctor --require-kicad             # exit 0 when KiCad 10 is found
+aipe-pcb doctor --require-kicad             # exit 0 when a board can be built here, 3 when KiCad 10 is missing
 ```
 
 ## Usage
@@ -49,14 +49,21 @@ aipe-pcb doctor --require-kicad             # exit 0 when KiCad 10 is found
 ```text
 python -m pytest -q
 python -m automation.knowledge.query "recommended layout practices for an isolated SiC gate driver"
-python -m automation.dab_v1.pipeline --board primary-power --time-budget 2700
-aipe-pcb new-project --project-dir <dir> --from-workflows <envelope.json>   # requirement set with a run's devices
-AIPE_DAB_PROJECT_DIR=<dir> python -m automation.dab_v1.pipeline --board primary-power   # boards for that set
+aipe-pcb new-project --project-dir <dir> --request <request.json>   # requirement set with a design run's devices
+aipe-pcb new-project --project-dir <dir> --from-workflows <run dir>  # the same, from an AIPE-Workflows run directory
+aipe-pcb build --project-dir <dir> --board primary-power             # generate, route, verify; one JSON object on stdout
+aipe-pcb summary --project-dir <dir>                                 # the stored result of all boards
 ```
 
+`build` answers with one of six outcomes, also as its exit code: `generated_clean` 0 (the only pass), `failed` 1,
+`refused` 2, `not_executed` 3 (no KiCad 10), `generated_not_clean` 4 (findings or open connections, listed),
+`partial` 5 (only some stages asked for). The three example boards end as `generated_not_clean` today: connections
+stay open. The whole interface, with the request and summary formats, is in
+[docs/workflows-interface.md](docs/workflows-interface.md).
+
 Without KiCad the KiCad-dependent tests skip and say so; CI also runs the whole suite on a runner with KiCad 10, where a
-skip is a failure (`AIPE_REQUIRE_KICAD=1`). `--time-budget` time-boxes the router: unrouted nets are reported, the
-board is still saved and verified.
+skip is a failure (`AIPE_REQUIRE_KICAD=1`). `build --time-budget <seconds>` time-boxes the router (default 2700): unrouted
+connections are counted in the summary, the board is still saved and verified.
 
 ## Project Information
 

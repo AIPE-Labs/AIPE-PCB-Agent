@@ -42,8 +42,9 @@ replaces. Nothing has been fabricated or energised.
 
 ## What follows a design run and what is fixed
 
-Through `requirements/selection.json` the bridge MOSFETs follow a design run, within the TO-247-4 package the
-floorplan is laid out for. Fixed in the requirement files: topology and part count, gate driver and bias supply,
+Through `requirements/board-request.json` the bridge MOSFETs follow a design run, within the TO-247-4 package the
+floorplan is laid out for. The request carries each device's voltage rating and the run's nominal bus voltage: a
+rating below the bus voltage of the requirement file, or a bus above it, is refused. No derating margin is checked. Fixed in the requirement files: topology and part count, gate driver and bias supply,
 gate resistors, sensing, the heat-sink envelope, board size, stack-up and placement regions. Transformer and
 inductor are off-board, connected at terminals, so a magnetics result does not change the boards.
 
@@ -66,5 +67,5 @@ For high power the right deliverable from this repository is therefore not a lar
 connector) and the **control and sensing board**, with the busbar and module mechanics in AIPE-CAD-Agent. The
 insulation rules, the isolated-driver blocks, the schematic and verification tooling and the knowledge base (which
 already holds an analysis of a half-bridge-module driver board) carry over; the floorplans and the power copper do
-not. A selection naming a power module is refused by `automation.dab_v1.selection` with that explanation instead of
+not. A board request naming a power module is refused by `aipe-pcb new-project` with that explanation instead of
 producing a board for a part that does not fit it.
