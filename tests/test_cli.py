@@ -73,7 +73,10 @@ class DescribeAndDoctorTests(unittest.TestCase):
             self.assertEqual(sorted(command['needs']), ['checkout', 'kicad'], command['command'])
             self.assertTrue(command['exit_codes'], command['command'])
         standalone = [c['command'].split()[1] for c in data['commands'] if c['command'].startswith('aipe-pcb') and not c['needs']['checkout']]
-        self.assertEqual(standalone, ['describe', 'doctor', 'self-test', 'new-project'])
+        self.assertEqual(standalone, ['describe', 'doctor', 'self-test', 'new-project', 'build', 'verify', 'summary'])
+        self.assertEqual([c['command'].split()[1] for c in data['commands'] if c['needs']['kicad'] and not c['needs']['checkout']], ['build', 'verify'])
+        for name, path in data['schemas'].items():
+            self.assertEqual(json.loads((ROOT / path).read_text(encoding='utf-8'))['properties']['schema']['const'], name)
         self.assertTrue(all(c['needs']['checkout'] for c in data['commands'] if c['command'].startswith('python -m')))
 
     def test_every_module_named_by_describe_exists(self):

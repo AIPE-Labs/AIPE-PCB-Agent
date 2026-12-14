@@ -74,7 +74,9 @@ def log(board, stages=contract.STAGES, crash=None):
 ''' % dict(tools=TOOLS)
 
 
-class Outcomes(unittest.TestCase):
+class Project:
+    """A project directory with the board request of the recorded run, shared by the tests of one class."""
+
     @classmethod
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
@@ -86,6 +88,8 @@ class Outcomes(unittest.TestCase):
     def tearDownClass(cls):
         cls.tmp.cleanup()
 
+
+class Outcomes(Project, unittest.TestCase):
     def summary(self, call: str, board='primary-power'):
         return in_project(self.project, FABRICATE + f'''
 fabricate({board!r}, {call})
@@ -207,6 +211,38 @@ print(json.dumps(dict(combined=combined, payload=payload, code=code, one=one['bo
         self.assertEqual(json.loads(done.stdout)['board'], 'primary-power')
         done = cli('summary', '--project-dir', str(self.project))
         self.assertEqual((done.returncode, json.loads(done.stdout)['schema']), (4, 'aipe.pcb-agent/set-summary/1'))
+
+
+class PublishedSchemas(Project, unittest.TestCase):
+    """The summaries the code writes satisfy the JSON Schemas shipped in the package."""
+
+    def test_summaries_of_every_outcome_validate(self):
+        try:
+            import jsonschema
+        except ImportError:
+            self.skipTest('jsonschema not installed')
+        folder = ROOT / 'automation/dab_v1/schema'
+        board = json.loads((folder / 'board-summary-1.schema.json').read_text(encoding='utf-8'))
+        combined = json.loads((folder / 'set-summary-1.schema.json').read_text(encoding='utf-8'))
+        result = in_project(self.project, FABRICATE + """
+fabricate('primary-power', unconnected=26, drc_by_type={'violations:track_dangling:warning': 18})
+fabricate('secondary-power')
+fabricate('control', netlist=False)
+s = {b: contract.board_summary(b, log(b), TOOLS) for b in rq.BOARDS}
+s['crashed'] = contract.board_summary('control', log('control', crash='floorplan'), TOOLS)
+s['partial'] = contract.board_summary('primary-power', log('primary-power', stages=('schematic',)), TOOLS)
+combined = contract.write_summaries({b: s[b] for b in rq.BOARDS})
+payload, _ = contract.call_result(list(rq.BOARDS), s)
+print(json.dumps(dict(boards=s, combined=combined, payload=payload)))
+""")
+        self.assertEqual({k: v['outcome'] for k, v in result['boards'].items()},
+                         {'primary-power': 'generated_not_clean', 'secondary-power': 'generated_clean', 'control': 'failed', 'crashed': 'failed', 'partial': 'partial'})
+        for name, summary in result['boards'].items():
+            with self.subTest(summary=name):
+                jsonschema.validate(summary, board)
+        jsonschema.validate(result['combined'], combined)
+        jsonschema.validate(result['payload'], combined)
+        self.assertEqual(result['combined']['outcome'], 'failed')
 
 
 class ResumeRecords(unittest.TestCase):

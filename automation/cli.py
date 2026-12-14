@@ -40,6 +40,12 @@ def checkout_root() -> Path | None:
 def describe() -> dict:
     need = lambda checkout, kicad: dict(checkout=checkout, kicad=kicad)
     boards = ['primary-power', 'secondary-power', 'control']
+    outcomes = {'0': 'generated_clean: every stage ran, no ERC or DRC finding of any severity, nothing open, netlists equal, exports complete',
+                '1': 'failed: a stage crashed or timed out, or the records are inconsistent; "failed_stage" names the stage',
+                '2': 'refused: the request, the requirement set or the options were refused before anything was generated',
+                '3': 'not_executed: KiCad 10 with pcbnew and numpy in its Python was not found; nothing was generated',
+                '4': 'generated_not_clean: every stage ran, but "not_clean_reasons" lists open_connections, erc_errors, erc_warnings, drc_errors, drc_warnings or schematic_parity',
+                '5': 'partial: only some stages were asked for with --stages'}
     return dict(
         name=DIST, version=version(), import_name='automation',
         note='The wheel installs one top-level Python package named "automation". The name is generic: do not install it '
@@ -47,8 +53,9 @@ def describe() -> dict:
         documentation=DOCS.format(version=version()),
         commands=[
             dict(command='aipe-pcb describe', purpose='this description as JSON', needs=need(False, False), exit_codes={'0': 'always'}),
-            dict(command='aipe-pcb doctor', purpose='report Python, KiCad 10, optional packages and whether a checkout is present',
-                 needs=need(False, False), exit_codes={'0': 'report written; read "kicad.found" and "can_generate_boards"', '2': 'with --require-kicad when KiCad 10 is missing'}),
+            dict(command='aipe-pcb doctor [--require-kicad]', purpose='report Python, KiCad 10 with its pcbnew and numpy, optional packages and the "tools" block of a summary',
+                 needs=need(False, False), exit_codes={'0': 'report written; read "can_generate_boards" and "missing_for_board_generation"',
+                                                       '3': 'with --require-kicad when a build would be not_executed'}),
             dict(command='aipe-pcb self-test', purpose='check the pure-Python parts against stored values; states what a pass does not show',
                  needs=need(False, False), exit_codes={'0': 'every check passed', '1': 'a check failed'}),
             dict(command='aipe-pcb new-project --project-dir DIR [--request REQUEST.json | --from-workflows RUN_DIR]',
@@ -58,8 +65,23 @@ def describe() -> dict:
                  request_schema=dict(id='aipe.pcb-agent/board-request/1', file='automation/dab_v1/schema/board-request-1.schema.json (in the installed package)'),
                  exit_codes={'0': 'written', '2': 'refused, nothing written: a package other than TO-247-4 or a module, vds_rating_V below the bus '
                                                   'voltage of the requirement file, dc_bus_V above it, or a malformed request'}),
+            dict(command='aipe-pcb build --project-dir DIR --board BOARD|all [--time-budget S] [--stages ...] [--resume]',
+                 purpose='generate boards in DIR from DIR/requirements (schematic, ERC, placement, pours, routing), then verify them and write the '
+                         'summaries; stdout is one JSON object, progress goes to stderr',
+                 needs=need(False, True), outputs=['DIR/<board>/ (KiCad project)', 'DIR/design/', 'DIR/pcb/', 'DIR/verification/', 'DIR/manufacturing/<board>/',
+                                                   'DIR/summary_<board>.json', 'DIR/summary.json', 'DIR/.work/ (stage records, router checkpoints; may be deleted)'],
+                 options={'--time-budget': 'seconds of routing per board after which the router stops, still pours, fills and saves (default 2700)',
+                          '--stages': 'some of schematic,floorplan,copper,route,verify in that order; fewer than all gives outcome partial',
+                          '--resume': 'skip the stages whose records under DIR/.work/<board>/ still describe the files on disk'},
+                 exit_codes=outcomes),
+            dict(command='aipe-pcb verify --project-dir DIR --board BOARD|all',
+                 purpose='ERC, DRC with schematic parity, netlist equality, exports and the summaries for boards that already exist in DIR',
+                 needs=need(False, True), outputs=['DIR/verification/', 'DIR/manufacturing/<board>/', 'DIR/summary_<board>.json', 'DIR/summary.json'],
+                 exit_codes=outcomes),
+            dict(command='aipe-pcb summary --project-dir DIR [--board BOARD|all]', purpose='print the stored summary (one board, or the set); runs nothing',
+                 needs=need(False, False), exit_codes=dict(outcomes, **{'2': 'no summary stored in DIR'})),
             dict(command='python -m automation.dab_v1.pipeline --board BOARD [--stages ...] [--time-budget SECONDS]',
-                 purpose='generate one DAB board: schematic, ERC, placement, pours, routing, DRC, exports, checks',
+                 purpose='the stage driver behind "build", for development: human-readable output, no outcome vocabulary',
                  needs=need(True, True), environment={'AIPE_DAB_PROJECT_DIR': 'project directory; default examples/dab-10kw of the checkout'},
                  outputs=['<project>/<board>/*.kicad_pro|sch|pcb|dru', '<project>/verification/summary_<board>.json', '<project>/manufacturing/<board>/'],
                  exit_codes={'0': 'every stage ok', '1': 'a stage failed; verify is not ok while any connection is open'}),
@@ -74,6 +96,11 @@ def describe() -> dict:
                  needs=need(True, False), exit_codes={'0': 'passed'}),
         ],
         boards=boards,
+        contract='docs/workflows-interface.md: stdout of new-project, build, verify and summary is exactly one JSON object with "outcome" and "reason"',
+        schemas={'aipe.pcb-agent/board-request/1': 'automation/dab_v1/schema/board-request-1.schema.json',
+                 'aipe.pcb-agent/board-summary/1': 'automation/dab_v1/schema/board-summary-1.schema.json',
+                 'aipe.pcb-agent/set-summary/1': 'automation/dab_v1/schema/set-summary-1.schema.json'},
+        schema_directory=str(Path(__file__).resolve().parent / 'dab_v1' / 'schema'),
         requirement_files={
             'specification.yaml': 'converter ratings, operating point, verification policy',
             'design_constraints.yaml': 'stack-ups, minimum features, insulation reference table, routing defaults',

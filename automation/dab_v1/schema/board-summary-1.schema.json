@@ -1,0 +1,589 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/AIPE-Labs/AIPE-PCB-Agent/blob/main/automation/dab_v1/schema/board-summary-1.schema.json",
+  "title": "AIPE-PCB-Agent board summary, version 1",
+  "description": "DIR/summary_<board>.json, written by 'aipe-pcb verify' and 'aipe-pcb build', and the stdout of those commands for one board. Blocks of checks that did not run hold only 'executed': false; 'routing' is absent when nothing was routed or verified.",
+  "type": "object",
+  "required": [
+    "schema",
+    "board",
+    "outcome",
+    "outcome_exit_code",
+    "not_clean_reasons",
+    "reason",
+    "stages_completed",
+    "selection_applied",
+    "bridge_devices",
+    "statement",
+    "tools",
+    "rule_set",
+    "request",
+    "not_driven_by_the_run",
+    "erc",
+    "drc",
+    "netlist_equality",
+    "exports",
+    "files",
+    "wall_time_s",
+    "timestamps"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aipe.pcb-agent/board-summary/1"
+    },
+    "board": {
+      "enum": [
+        "primary-power",
+        "secondary-power",
+        "control"
+      ]
+    },
+    "outcome": {
+      "enum": [
+        "generated_clean",
+        "failed",
+        "generated_not_clean",
+        "partial"
+      ]
+    },
+    "outcome_exit_code": {
+      "enum": [
+        0,
+        1,
+        4,
+        5
+      ]
+    },
+    "not_clean_reasons": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "open_connections",
+          "erc_errors",
+          "erc_warnings",
+          "drc_errors",
+          "drc_warnings",
+          "schematic_parity"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "reason": {
+      "type": "string"
+    },
+    "failed_stage": {
+      "enum": [
+        "schematic",
+        "floorplan",
+        "copper",
+        "route",
+        "verify"
+      ]
+    },
+    "stages_requested": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "stages_completed": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "schematic",
+          "floorplan",
+          "copper",
+          "route",
+          "verify"
+        ]
+      }
+    },
+    "selection_applied": {
+      "type": "boolean",
+      "description": "true when the bridge devices of this board came from the board request"
+    },
+    "bridge_devices": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "null for the control board",
+      "required": [
+        "mpn",
+        "from",
+        "derating_margin_checked"
+      ],
+      "properties": {
+        "mpn": {
+          "type": "string"
+        },
+        "maker": {
+          "type": "string"
+        },
+        "from": {
+          "enum": [
+            "board request",
+            "requirement file"
+          ]
+        },
+        "replaced": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "vds_rating_V": {
+          "type": "number"
+        },
+        "dc_bus_V": {
+          "type": "number"
+        },
+        "requirement_bus_V": {
+          "type": "number"
+        },
+        "derating_margin_checked": {
+          "const": false
+        }
+      }
+    },
+    "statement": {
+      "type": "object",
+      "required": [
+        "is",
+        "is_not"
+      ],
+      "properties": {
+        "is": {
+          "type": "string"
+        },
+        "is_not": {
+          "type": "string"
+        }
+      }
+    },
+    "tools": {
+      "type": "object",
+      "required": [
+        "aipe_pcb_agent",
+        "kicad",
+        "python",
+        "pcbnew",
+        "numpy"
+      ],
+      "description": "python, pcbnew and numpy are those of KiCad's interpreter",
+      "properties": {
+        "aipe_pcb_agent": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "kicad": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "python": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pcbnew": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "numpy": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "host_python": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "rule_set": {
+      "type": "object",
+      "required": [
+        "id",
+        "requirement_sha256",
+        "design_rules"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "requirement_sha256": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        },
+        "design_rules": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "path": {
+              "type": "string"
+            },
+            "sha256": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "request": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "null when the project has no board request",
+      "required": [
+        "path",
+        "sha256",
+        "fields_used",
+        "fields_ignored"
+      ],
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "fields_used": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "fields_ignored": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "not_driven_by_the_run": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "erc": {
+      "type": "object",
+      "required": [
+        "executed"
+      ],
+      "properties": {
+        "executed": {
+          "type": "boolean"
+        },
+        "errors": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "warnings": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "excluded": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "by_type": {
+          "type": "object"
+        },
+        "report": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "latest": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "report_sha256": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "drc": {
+      "type": "object",
+      "required": [
+        "executed"
+      ],
+      "properties": {
+        "executed": {
+          "type": "boolean"
+        },
+        "errors": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "warnings": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "excluded": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "by_type": {
+          "type": "object"
+        },
+        "schematic_parity_errors": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unconnected_items": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "report": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "latest": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "report_sha256": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "routing": {
+      "type": "object",
+      "required": [
+        "connections_total",
+        "connections_open",
+        "tracks",
+        "vias",
+        "pours",
+        "budget",
+        "expansions",
+        "stopped_by"
+      ],
+      "properties": {
+        "connections_total": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "connections_open": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "open_nets": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "tracks": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "vias": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "pours": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "budget": {
+          "type": "object",
+          "required": [
+            "time_budget_s",
+            "work_budget_expansions"
+          ],
+          "properties": {
+            "time_budget_s": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "work_budget_expansions": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          }
+        },
+        "expansions": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "nodes expanded by the router's searches: the work done, independent of the machine's speed"
+        },
+        "stopped_by": {
+          "enum": [
+            "completed",
+            "work_budget",
+            "wall_time_limit",
+            null
+          ]
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "netlist_equality": {
+      "type": "object",
+      "required": [
+        "executed"
+      ],
+      "properties": {
+        "executed": {
+          "type": "boolean"
+        },
+        "model_schematic_board_equal": {
+          "type": "boolean"
+        },
+        "schematic_mismatches": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "board_mismatches": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      }
+    },
+    "exports": {
+      "type": "object",
+      "required": [
+        "executed"
+      ],
+      "properties": {
+        "executed": {
+          "type": "boolean"
+        },
+        "status": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "artifacts": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "manifest": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "manifest_sha256": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "path",
+          "bytes",
+          "sha256"
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      }
+    },
+    "wall_time_s": {
+      "type": "object",
+      "required": [
+        "total"
+      ],
+      "additionalProperties": {
+        "type": "number"
+      }
+    },
+    "timestamps": {
+      "type": "object",
+      "properties": {
+        "started_utc": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "finished_utc": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "project_dir": {
+      "type": "string",
+      "description": "on stdout only, not in the stored file"
+    }
+  }
+}
