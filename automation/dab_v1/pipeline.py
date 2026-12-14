@@ -45,10 +45,10 @@ def run_stage(board: str, stage: str, verify_stages: str, time_budget: float = 0
         ok = True
     elif stage in ('floorplan', 'route'):
         module = 'automation.dab_v1.floorplan' if stage == 'floorplan' else 'automation.dab_v1.routing'
-        command = [str(kicad_python()), '-m', module, '--board', board]
+        command = rq.child_module_command(kicad_python(), module, '--board', board)
         if stage == 'route' and time_budget > 0:
             command += ['--time-budget', str(time_budget)]  # the router time-boxes itself and still pours, fills and saves
-        completed = subprocess.run(command, cwd=str(rq.ROOT), capture_output=True, text=True, encoding='utf-8', errors='replace',
+        completed = subprocess.run(command, cwd=rq.child_cwd(), env=rq.child_env(), capture_output=True, text=True, encoding='utf-8', errors='replace',
                                    timeout=(time_budget + 2400) if (stage == 'route' and time_budget > 0) else 7200)
         result = dict(exit_code=completed.returncode, tail=(completed.stdout + completed.stderr)[-1500:])
         ok = completed.returncode == 0

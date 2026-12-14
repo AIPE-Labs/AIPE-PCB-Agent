@@ -40,7 +40,7 @@ Repeat with `secondary-power` and `control`. Regeneration reproduces the schemat
 copper is reproduced item for item but not byte for byte (random KiCad item ids), so compare geometry and the hashed
 manifests, not file bytes. `--time-budget` (seconds) time-boxes the router: nets it did not reach are recorded as
 unresolved with `reason: time_budget`, the board is still poured, filled and saved, and a checkpoint board is written
-under `.aipe/dab/checkpoints/` after every router stage. The escape plan of the 0.65 mm rows (same-net bridges, one stub
+under `.work/checkpoints/` of the project directory after every router stage. The escape plan of the 0.65 mm rows (same-net bridges, one stub
 per run, computed stub lengths) is recorded per IC in `pcb/floorplan_<board>.json -> plan.escape_rows`; see
 [`docs/dab-10kw/routing-remediation.md`](../../docs/dab-10kw/routing-remediation.md) for the root causes it addresses.
 

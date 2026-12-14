@@ -44,7 +44,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
+    sys.path.append(str(ROOT))  # at the end: under KiCad's Python its own numpy must win over one installed next to this package
 
 from automation.kicad_tools import path_geometry as pg  # noqa: E402
 

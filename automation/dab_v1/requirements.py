@@ -27,6 +27,9 @@ TEMPLATE = Path(__file__).resolve().parent / 'template'
 EXAMPLE = Path(os.environ[PROJECT_DIR_ENV]).expanduser().resolve() if os.environ.get(PROJECT_DIR_ENV) else ROOT / 'examples/dab-10kw'
 REQUIREMENTS = EXAMPLE / 'requirements'
 DESIGN = EXAMPLE / 'design'
+# Scratch files of a build (router checkpoints, raw copper export): inside the project directory, never under the
+# package or the repository root, so that a build writes nothing outside the directory its caller named.
+WORK = EXAMPLE / '.work'
 VERIFICATION = EXAMPLE / 'verification'
 MANUFACTURING = EXAMPLE / 'manufacturing'
 BOARDS = ('primary-power', 'secondary-power', 'control')
@@ -222,6 +225,33 @@ def load_yaml(path: Path):
     except ImportError:
         return load_yaml_text(text)
     return yaml.safe_load(text)
+
+
+def child_module_command(python, module: str, *args) -> list:
+    """Command that runs `module` of this package as __main__ under another interpreter (KiCad's Python).
+
+    The package location is appended to the END of the child's sys.path.  From an installed wheel that location is a
+    site-packages directory which also holds this environment's numpy, built for another interpreter; at the end of the
+    path the child's own packages (pcbnew, its numpy) win and only this package is taken from here.  The child does not
+    depend on its working directory or on PYTHONPATH.
+    """
+    code = ('import runpy, sys; sys.path.append(sys.argv.pop(1)); '
+            'module = sys.argv.pop(1); sys.argv[0] = module; runpy.run_module(module, run_name="__main__", alter_sys=True)')
+    return [str(python), '-c', code, str(ROOT), module, *[str(a) for a in args]]
+
+
+def child_env() -> dict:
+    """Environment of child processes: this process's, without a PYTHONPATH that would put packages built for this
+    interpreter in front of the child's own."""
+    env = dict(os.environ)
+    env.pop('PYTHONPATH', None)
+    return env
+
+
+def child_cwd() -> str:
+    """Working directory of child processes: the project's scratch directory (created on demand)."""
+    WORK.mkdir(parents=True, exist_ok=True)
+    return str(WORK)
 
 
 def rel(path) -> str:

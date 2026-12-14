@@ -87,9 +87,10 @@ class DescribeAndDoctorTests(unittest.TestCase):
         self.assertEqual(done.returncode, 0, done.stderr)
         report = json.loads(done.stdout)
         self.assertEqual(report['checkout'], str(ROOT))
-        self.assertEqual(report['can_generate_boards'], report['kicad']['is_version_10'])
+        self.assertEqual(report['can_generate_boards'], bool(report['kicad']['is_version_10'] and report['kicad'].get('pcbnew') and report['kicad'].get('numpy')))
+        self.assertEqual(report['can_generate_boards'], report['missing_for_board_generation'] == [])
         strict = run_cli('doctor', '--require-kicad')
-        self.assertEqual(strict.returncode, 0 if report['kicad']['is_version_10'] else 2)
+        self.assertEqual(strict.returncode, 0 if report['can_generate_boards'] else 2)
 
     def test_new_project_writes_a_valid_requirement_set_and_refuses_a_module(self):
         with tempfile.TemporaryDirectory() as tmp:

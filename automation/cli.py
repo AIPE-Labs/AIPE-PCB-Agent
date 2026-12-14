@@ -100,16 +100,25 @@ def doctor() -> dict:
             kicad['problem'] = f'kicad-cli did not run: {error}'
         kicad['is_version_10'] = bool(kicad['version'] and kicad['version'].startswith('10.'))
         python = cli.parent / ('python.exe' if sys.platform == 'win32' else 'python3')
-        kicad['python_with_pcbnew'] = str(python) if python.is_file() else None
+        kicad.update(python=str(python) if python.is_file() else None, pcbnew=None, numpy=None)
+        if python.is_file():
+            # placement and routing run under this interpreter: it needs pcbnew and numpy of its own
+            for module, expression in (('pcbnew', 'pcbnew.Version()'), ('numpy', 'numpy.__version__')):
+                try:
+                    probe = subprocess.run([str(python), '-c', f'import {module}; print({expression})'], capture_output=True, text=True, timeout=60)
+                    kicad[module] = probe.stdout.strip() if probe.returncode == 0 else None
+                except (OSError, subprocess.SubprocessError):
+                    kicad[module] = None
     root = checkout_root()
     modules = {name: importlib.util.find_spec(name) is not None for name in ('numpy', 'yaml', 'shapely', 'scipy')}
     return dict(version=version(), python=platform.python_version(), platform=platform.platform(),
                 packages=modules, kicad=kicad, checkout=str(root) if root else None,
                 can_self_test=modules['numpy'],
-                can_generate_boards=bool(root and kicad['is_version_10']),
+                can_generate_boards=bool(kicad['is_version_10'] and kicad.get('pcbnew') and kicad.get('numpy')),
                 missing_for_board_generation=[text for text, absent in (
-                    ('a clone of the repository (the generators and their example run from it)', root is None),
-                    ('KiCad 10 with kicad-cli', not kicad['is_version_10'])) if absent])
+                    ('KiCad 10 with kicad-cli', not kicad['is_version_10']),
+                    ("pcbnew in KiCad's Python (next to kicad-cli)", bool(cli) and not kicad.get('pcbnew')),
+                    ("numpy in KiCad's Python", bool(cli) and not kicad.get('numpy'))) if absent])
 
 
 def new_project(args) -> int:
@@ -158,7 +167,7 @@ def main(argv=None) -> int:
     if args.command == 'doctor':
         report = doctor()
         print(json.dumps(report, indent=2))
-        return 2 if args.require_kicad and not report['kicad']['is_version_10'] else 0
+        return 2 if args.require_kicad and not report['can_generate_boards'] else 0
     if args.command == 'self-test':
         from automation import selftest
         return selftest.run()

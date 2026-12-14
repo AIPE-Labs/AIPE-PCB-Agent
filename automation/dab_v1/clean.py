@@ -17,7 +17,7 @@ def targets(board: str) -> list:
     e = rq.EXAMPLE
     out = [e / board, rq.MANUFACTURING / board, e / 'components' / f'bom_{board}.csv',
            rq.VERIFICATION / f'summary_{board}.json', rq.VERIFICATION / f'pipeline_{board}.json',
-           rq.VERIFICATION / 'erc', rq.VERIFICATION / 'drc']
+           rq.VERIFICATION / 'erc', rq.VERIFICATION / 'drc', rq.WORK]
     for folder in (rq.DESIGN, e / 'pcb', rq.VERIFICATION / 'circuit_checks', rq.VERIFICATION / 'engineering_checks'):
         if folder.is_dir():
             out += sorted(p for p in folder.iterdir() if p.stem.endswith('_' + board))

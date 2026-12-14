@@ -90,3 +90,66 @@ jobs:
             run/dab-10kw
             !run/dab-10kw/**/libraries/**
           retention-days: 30
+
+  from-wheel:
+    name: primary-power from the installed wheel, in an empty directory, no checkout on the path
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: src
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"   # deliberately not the interpreter KiCad uses (3.12): the build must work across the two
+      - name: Install KiCad 10
+        run: bash src/automation/setup/install_kicad_ubuntu.sh
+      - name: Build the wheel, install it into a clean environment, keep only the wheel and one fixture
+        run: |
+          set -euo pipefail
+          python -m pip install build
+          python -m build --wheel --outdir "$RUNNER_TEMP/dist" src
+          python -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install "$RUNNER_TEMP"/dist/*.whl
+          cp src/tests/fixtures/workflows-semiconductor-screening.json "$RUNNER_TEMP/envelope.json"
+          rm -rf src
+          mkdir "$RUNNER_TEMP/empty" "$RUNNER_TEMP/boards"
+      - name: Requirement set with a run's devices, then schematic, ERC and placement, all from the wheel
+        working-directory: ${{ runner.temp }}/empty
+        env:
+          AIPE_DAB_PROJECT_DIR: ${{ runner.temp }}/boards
+        run: |
+          set -euo pipefail
+          export PATH="$RUNNER_TEMP/venv/bin:$PATH"
+          python -c "import automation.cli as c; print(c.__file__); assert 'site-packages' in c.__file__"
+          aipe-pcb doctor --require-kicad
+          aipe-pcb new-project --project-dir "$AIPE_DAB_PROJECT_DIR" --from-workflows "$RUNNER_TEMP/envelope.json"
+          python -m automation.dab_v1.pipeline --board primary-power --stages schematic,floorplan
+      - name: The board is in the named directory, carries the selected device, and nothing was written elsewhere
+        run: |
+          set -euo pipefail
+          D="$RUNNER_TEMP/boards"
+          test -s "$D/primary-power/dab-primary.kicad_pcb"
+          test -s "$D/primary-power/dab-primary.kicad_sch"
+          grep -c C4MS047120K "$D/components/bom_primary-power.csv"
+          grep -c C4MS047120K "$D/primary-power/dab-primary.kicad_pcb"
+          test -z "$(ls -A "$RUNNER_TEMP/empty")"
+          SITE=$("$RUNNER_TEMP/venv/bin/python" -c "import automation.cli, pathlib; print(pathlib.Path(automation.cli.__file__).parents[1])")
+          test ! -e "$SITE/.aipe"
+          test ! -e "$SITE/.work"
+          test ! -e "$SITE/examples"
+          python3 - "$D" <<'PY'
+          import json, sys, pathlib
+          d = pathlib.Path(sys.argv[1])
+          log = json.loads((d / "verification/pipeline_primary-power.json").read_text())
+          print([(s["stage"], s["ok"], s["seconds"]) for s in log["stages"]])
+          assert [s["stage"] for s in log["stages"]] == ["schematic", "floorplan"] and all(s["ok"] for s in log["stages"])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dab-10kw-from-wheel
+          path: |
+            ${{ runner.temp }}/boards
+            !${{ runner.temp }}/boards/**/libraries/**
+          retention-days: 30

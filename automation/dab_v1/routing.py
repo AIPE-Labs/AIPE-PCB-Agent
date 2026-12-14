@@ -102,7 +102,7 @@ def route(req, board: str, time_budget_s: float = 0.0) -> dict:
         if zone.GetParentFootprint() is None:  # footprint rule areas (heat-sink keep-outs) belong to the placement
             pcb_board.Remove(zone)
     nets = sorted(n.GetNetname() for n in pcb_board.GetNetInfo().NetsByNetcode().values() if n.GetNetCode())
-    checkpoint = rq.ROOT / '.aipe' / 'dab' / 'checkpoints' / f'{cfg["name"]}.kicad_pcb'
+    checkpoint = rq.WORK / 'checkpoints' / f'{cfg["name"]}.kicad_pcb'
     checkpoint.parent.mkdir(parents=True, exist_ok=True)
     plan = build_plan(req, board, record, nets, board_path, time_budget_s=time_budget_s, checkpoint=checkpoint)
     save_json(PCB_DIR / f'routing_plan_{board}.json', plan)

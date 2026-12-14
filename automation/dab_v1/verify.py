@@ -112,7 +112,7 @@ def stage_netlist(req, board: str) -> dict:
     out.parent.mkdir(parents=True, exist_ok=True)
     script = f'''
 import json, sys
-sys.path.insert(0, {str(ROOT)!r})
+sys.path.append({str(ROOT)!r})
 from automation.verification.netlist_check_sic import load_xml, load_board, compare
 parts = json.loads(open({str(rq.DESIGN / f'circuit_{board}.json')!r}, encoding='utf-8').read())
 expected = {{(p['ref'], str(k)): v for p in parts for k, v in p['nets'].items() if v}}
@@ -127,7 +127,7 @@ row['passed'] = sm['exact'] and bm['exact'] and not ad and not bd
 open({str(out)!r}, 'w', encoding='utf-8').write(json.dumps(row, indent=2) + chr(10))
 print('netlist', row['passed'], sm['mismatches'], bm['mismatches'])
 '''
-    completed = subprocess.run([str(kicad_python()), '-c', script], capture_output=True, text=True, encoding='utf-8', errors='replace', cwd=str(ROOT), timeout=600)
+    completed = subprocess.run([str(kicad_python()), '-c', script], capture_output=True, text=True, encoding='utf-8', errors='replace', cwd=rq.child_cwd(), env=rq.child_env(), timeout=600)
     if completed.returncode:
         return dict(passed=False, error=(completed.stdout + completed.stderr)[-1500:])
     row = read(out)
@@ -142,7 +142,7 @@ def stage_quality(req, board: str, drc_manifest: str | None) -> dict:
             '--plan', str(rq.EXAMPLE / 'pcb' / f'routing_plan_{board}.json'), '--report', str(rq.EXAMPLE / 'pcb' / f'routing_report_{board}.json')]
     if drc_manifest:
         args += ['--drc', str(ROOT / drc_manifest)]
-    completed = subprocess.run(args, capture_output=True, text=True, encoding='utf-8', errors='replace', cwd=str(ROOT), timeout=900)
+    completed = subprocess.run(args, capture_output=True, text=True, encoding='utf-8', errors='replace', cwd=rq.child_cwd(), env=rq.child_env(), timeout=900)
     result = dict(exit_code=completed.returncode, log=(completed.stdout + completed.stderr)[-800:])
     metrics = out / f'routing_quality_{board}.json'
     if metrics.exists():
@@ -211,7 +211,7 @@ def stage_layout(req, board: str) -> dict:
     spec_path.write_text(json.dumps(layout_spec(req, board), indent=2) + '\n', encoding='utf-8')
     args = [sys.executable, str(ROOT / 'automation/verification/check_sic_layout.py'), str(p['pcb']), '--spec', str(spec_path), '--model',
             str(rq.DESIGN / f'circuit_{board}.json'), '--output', str(out), '--label', board]
-    completed = subprocess.run(args, capture_output=True, text=True, encoding='utf-8', errors='replace', cwd=str(ROOT), timeout=1800)
+    completed = subprocess.run(args, capture_output=True, text=True, encoding='utf-8', errors='replace', cwd=rq.child_cwd(), env=rq.child_env(), timeout=1800)
     result = dict(exit_code=completed.returncode, log=(completed.stdout + completed.stderr)[-1200:], spec=rq.rel(spec_path))
     metrics = out / f'layout_metrics_{board}.json'
     if metrics.exists():
@@ -226,11 +226,11 @@ def stage_islands(req, board: str) -> dict:
     out = p['verification'] / 'engineering_checks'
     out.mkdir(parents=True, exist_ok=True)
     nets = ['BUS_P', 'PGND', 'SW_A', 'SW_B', 'XF_B', 'AC_B', 'GND_CTRL', '12V_E', '3V3'] if req.board(board)['side'] != 'control' else ['GND_CTRL', '5V0', '3V3', '12V_E']
-    raw = ROOT / '.aipe' / 'dab' / f'copper_{board}.json'
+    raw = rq.WORK / f'copper_{board}.json'
     raw.parent.mkdir(parents=True, exist_ok=True)
-    script = (f'import sys; sys.path.insert(0, {str(ROOT)!r}); from automation.kicad_tools.copper_connectivity import export; '
+    script = (f'import sys; sys.path.append({str(ROOT)!r}); from automation.kicad_tools.copper_connectivity import export; '
               f'export({str(p["pcb"])!r}, {str(raw)!r}, {nets!r})')
-    completed = subprocess.run([str(kicad_python()), '-c', script], capture_output=True, text=True, encoding='utf-8', errors='replace', cwd=str(ROOT), timeout=900)
+    completed = subprocess.run([str(kicad_python()), '-c', script], capture_output=True, text=True, encoding='utf-8', errors='replace', cwd=rq.child_cwd(), env=rq.child_env(), timeout=900)
     if completed.returncode:
         return dict(passed=None, error=(completed.stdout + completed.stderr)[-800:])
     try:
