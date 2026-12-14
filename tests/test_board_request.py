@@ -244,8 +244,8 @@ class NewProjectCommand(unittest.TestCase):
             self.assertEqual(payload['selection_applied'], {'primary': True, 'secondary': True})
             self.assertEqual(payload['bridge_devices']['primary']['mpn'], 'C4MS047120K')
             self.assertIn('informative.currents', payload['request']['fields_ignored'])
-            hashes = payload['rule_set']['requirement_files']
-            self.assertEqual(hashes['components.yaml'], hashlib.sha256((project / 'requirements/components.yaml').read_bytes()).hexdigest())
+            hashes = payload['rule_set']['requirement_sha256']  # the same keys and values as rule_set.requirement_sha256 of a summary
+            self.assertEqual(hashes['components'], hashlib.sha256((project / 'requirements/components.yaml').read_bytes()).hexdigest())
             # the generators find the request through the project directory
             probe = ('from automation.dab_v1 import requirements as rq; r = rq.load(); '
                      'print(rq.EXAMPLE); print(r.components["switches"]["primary"]["mpn"]); print(sorted(rq.requirement_files()))')

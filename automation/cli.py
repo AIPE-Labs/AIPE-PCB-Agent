@@ -173,7 +173,7 @@ def new_project(args) -> int:
         selection_applied={side: side in applied['switches'] for side in board_request.SIDES} if applied
                           else {side: False for side in board_request.SIDES},
         bridge_devices=applied['switches'] if applied else {},
-        rule_set=dict(requirement_files=done['rule_set']),
+        rule_set=dict(id='DAB-V1 / IEC 60664-1 reference table, PD2, material group I', requirement_sha256=done['rule_set']),  # as in every summary
         next='with KiCad 10: AIPE_DAB_PROJECT_DIR=<project_dir> python -m automation.dab_v1.pipeline --board <board>'), 0)
 
 

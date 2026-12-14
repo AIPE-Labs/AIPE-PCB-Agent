@@ -270,4 +270,4 @@ def prepare_project(project_dir: Path, request_bytes: bytes | None = None, templ
     loaded = rq.Requirements(target)
     return dict(requirements=target, request=request,
                 request_sha256=hashlib.sha256(request_bytes).hexdigest() if request_bytes is not None else None, applied=loaded.selection,
-                rule_set={p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(target.glob('*.yaml'))})
+                rule_set={p.stem: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(target.glob('*.yaml'))})
