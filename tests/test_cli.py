@@ -31,7 +31,7 @@ class TemplateTests(unittest.TestCase):
 
     def test_wheel_configuration_ships_the_template_and_the_console_script(self):
         text = (ROOT / 'pyproject.toml').read_text(encoding='utf-8')
-        self.assertIn('"automation.dab_v1" = ["template/*.yaml"]', text)
+        self.assertIn('"automation.dab_v1" = ["template/*.yaml", "schema/*.json"]', text)
         self.assertIn('aipe-pcb = "automation.cli:main"', text)
 
 
@@ -98,11 +98,12 @@ class DescribeAndDoctorTests(unittest.TestCase):
             self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
             self.assertEqual(len(list((Path(tmp) / 'p/requirements').glob('*.yaml'))), 10)
             rq.Requirements(Path(tmp) / 'p/requirements')
-            bad = Path(tmp) / 'selection.json'
-            bad.write_text(json.dumps(dict(schema=1, switches=dict(primary=dict(mpn='X', maker='Y', package='power module')))), encoding='utf-8')
-            refused = run_cli('new-project', '--project-dir', str(Path(tmp) / 'q'), '--selection', str(bad))
+            bad = Path(tmp) / 'request.json'
+            bad.write_text(json.dumps(dict(schema='aipe.pcb-agent/board-request/1', source=dict(kind='test'), switches=dict(primary=dict(
+                mpn='X', maker='Y', package='power module', vds_rating_V=1200, dc_bus_V=800)))), encoding='utf-8')
+            refused = run_cli('new-project', '--project-dir', str(Path(tmp) / 'q'), '--request', str(bad))
         self.assertEqual(refused.returncode, 2)
-        self.assertIn('selection refused', refused.stdout)
+        self.assertEqual(json.loads(refused.stdout)['outcome'], 'refused')
 
 
 class ManifestTests(unittest.TestCase):

@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/AIPE-Labs/AIPE-PCB-Agent/blob/main/automation/dab_v1/schema/board-request-1.schema.json",
+  "title": "AIPE-PCB-Agent board request, version 1",
+  "description": "What a design run hands to the DAB-V1 board generator. Fields under 'switches' and 'source' are used; everything under 'informative' is stored and reported as ignored. Checks that a schema cannot express (the supported package, the rating against the bus voltage of the requirement file) are made by 'aipe-pcb new-project --request' and refuse with exit code 2.",
+  "type": "object",
+  "required": ["schema", "source", "switches"],
+  "properties": {
+    "schema": {"const": "aipe.pcb-agent/board-request/1"},
+    "source": {
+      "type": "object",
+      "required": ["kind"],
+      "properties": {
+        "kind": {"type": "string", "minLength": 1, "description": "who wrote the request, e.g. 'aipe-workflows' or 'manual'"},
+        "run_id": {"type": ["string", "null"]},
+        "task_id": {"type": ["string", "null"]},
+        "state_id": {"type": ["string", "null"]},
+        "state_sha256": {"type": ["string", "null"]},
+        "dataset_sha256": {"type": ["string", "null"]}
+      }
+    },
+    "switches": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "primary": {"$ref": "#/$defs/switch"},
+        "secondary": {"$ref": "#/$defs/switch"}
+      }
+    },
+    "informative": {
+      "type": "object",
+      "description": "stored and echoed as ignored; no board geometry follows it",
+      "properties": {
+        "simulated_dc_bus_V": {"type": "object"},
+        "currents": {"type": "object"},
+        "magnetics": {"type": "object"},
+        "cooling": {"type": "object"},
+        "insulation": {"type": "object"}
+      }
+    }
+  },
+  "$defs": {
+    "switch": {
+      "type": "object",
+      "required": ["mpn", "maker", "package", "vds_rating_V", "dc_bus_V"],
+      "properties": {
+        "mpn": {"type": "string", "minLength": 1},
+        "maker": {"type": "string", "minLength": 1},
+        "package": {"type": "string", "minLength": 1, "description": "must be a TO-247-4 (spellings TO-247-4, TO247-4, TO-247-4L, 'TO247 4 lead')"},
+        "integration": {"type": ["string", "null"], "description": "'discrete'; 'module' is refused"},
+        "vds_rating_V": {"type": "number", "exclusiveMinimum": 0, "description": "refused when below the bus voltage of that board's requirement file"},
+        "id_rating_A": {"type": ["number", "null"]},
+        "dc_bus_V": {"type": "number", "exclusiveMinimum": 0, "description": "NOMINAL bus voltage of the run (the port voltage of its specification, not a simulated value); refused when above the bus voltage of that board's requirement file"},
+        "device_id": {"type": ["string", "null"]}
+      }
+    }
+  }
+}

@@ -46,7 +46,7 @@ class Report:
 
 
 def run(emit=print) -> int:
-    from automation.dab_v1 import model, requirements as rq, selection
+    from automation.dab_v1 import board_request, model, requirements as rq
     from automation.kicad_tools import grid_router as gr
     from automation.setup.detect_kicad import find_kicad_cli
 
@@ -91,17 +91,26 @@ def run(emit=print) -> int:
     r.check('independent', 'primary bridge devices', (len([p for p in primary if p['kind'] == 'Q']), fets),
             (4, [req.components['switches']['primary']['mpn']]), 'four of the device named in components.yaml')
 
-    # 5. a design run's device selection reaches the model; a package the floorplan does not support is refused
+    # 5. a board request reaches the model; what the board cannot be built for is refused
+    def request(**primary):
+        return dict(schema=board_request.SCHEMA_ID, source=dict(kind='self-test'),
+                    switches=dict(primary=dict(dict(mpn='SELFTEST-TO247', maker='self-test', package='TO-247-4L', vds_rating_V=1200, dc_bus_V=800), **primary)))
+
+    def refused(**primary):
+        fresh = rq.Requirements(rq.TEMPLATE)
+        try:
+            board_request.apply(fresh.components, request(**primary), fresh.constraints)
+            return False
+        except board_request.RequestError:
+            return True
     chosen = rq.Requirements(rq.TEMPLATE)
-    selection.apply(chosen.components, dict(schema=1, switches=dict(primary=dict(mpn='SELFTEST-TO247', maker='self-test', package='TO-247-4L'))))
-    r.check('independent', 'selected device reaches the board model', sorted({p['mpn'] for p in model.build(chosen, 'primary-power').parts if p['kind'] == 'Q'}),
+    board_request.apply(chosen.components, request(), chosen.constraints)
+    r.check('independent', 'requested device reaches the board model', sorted({p['mpn'] for p in model.build(chosen, 'primary-power').parts if p['kind'] == 'Q'}),
             ['SELFTEST-TO247'])
-    try:
-        selection.apply(rq.Requirements(rq.TEMPLATE).components, dict(schema=1, switches=dict(primary=dict(mpn='X', maker='Y', package='power module'))))
-        refused = False
-    except selection.SelectionError:
-        refused = True
-    r.check('independent', 'a power-module selection is refused', refused, True)
+    r.check('independent', 'a power-module request is refused', refused(package='power module'), True)
+    r.check('independent', 'a 650 V device on the 800 V bridge is refused', refused(vds_rating_V=650), True)
+    r.check('independent', 'a run bus above the bus of the requirement file is refused', refused(dc_bus_V=900), True)
+    r.check('independent', 'a rating equal to the bus is accepted (no margin is checked)', refused(vds_rating_V=800), False)
 
     # 6. the built-in YAML subset parser agrees with PyYAML where PyYAML is installed
     try:
@@ -125,7 +134,7 @@ def run(emit=print) -> int:
     emit(f'PASS: {r.count} checks.')
     emit('Shown: the packaged requirement set is complete and valid; the insulation lookups return the IEC 60664-1 table values; '
          'the router search finds the shortest path on a hand-solved grid; the part models have the expected size and content; '
-         'a device selection is applied or refused as documented.')
+         'a board request is applied or refused as documented.')
     emit('NOT shown: no KiCad file was generated, no ERC or DRC was run, no board was placed or routed'
          + (f' ({why}; this command does not run KiCad even when it is installed: KiCad found at {cli}).' if cli else f': {why}.')
          + ' Nothing here says a generated board is correct, complete or manufacturable.')

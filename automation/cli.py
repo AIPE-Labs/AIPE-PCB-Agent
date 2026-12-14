@@ -50,10 +50,13 @@ def describe() -> dict:
                  needs=need(False, False), exit_codes={'0': 'report written; read "kicad.found" and "can_generate_boards"', '2': 'with --require-kicad when KiCad 10 is missing'}),
             dict(command='aipe-pcb self-test', purpose='check the pure-Python parts against stored values; states what a pass does not show',
                  needs=need(False, False), exit_codes={'0': 'every check passed', '1': 'a check failed'}),
-            dict(command='aipe-pcb new-project --project-dir DIR [--from-workflows ENVELOPE.json | --selection SELECTION.json]',
-                 purpose='write the DAB requirement files into DIR/requirements, optionally with the device selection of a design run',
-                 needs=need(False, False), outputs=['DIR/requirements/*.yaml', 'DIR/requirements/selection.json (with a selection)'],
-                 exit_codes={'0': 'written', '2': 'selection refused (reason on stdout), e.g. a package other than TO-247-4'}),
+            dict(command='aipe-pcb new-project --project-dir DIR [--request REQUEST.json | --from-workflows RUN_DIR]',
+                 purpose='write the DAB requirement files into DIR/requirements, with the board request of a design run checked, applied and '
+                         'stored; stdout is one JSON object with "outcome", "reason", the SHA-256 of the stored request and of every requirement file',
+                 needs=need(False, False), outputs=['DIR/requirements/*.yaml', 'DIR/requirements/board-request.json (with a request)'],
+                 request_schema=dict(id='aipe.pcb-agent/board-request/1', file='automation/dab_v1/schema/board-request-1.schema.json (in the installed package)'),
+                 exit_codes={'0': 'written', '2': 'refused, nothing written: a package other than TO-247-4 or a module, vds_rating_V below the bus '
+                                                  'voltage of the requirement file, dc_bus_V above it, or a malformed request'}),
             dict(command='python -m automation.dab_v1.pipeline --board BOARD [--stages ...] [--time-budget SECONDS]',
                  purpose='generate one DAB board: schematic, ERC, placement, pours, routing, DRC, exports, checks',
                  needs=need(True, True), environment={'AIPE_DAB_PROJECT_DIR': 'project directory; default examples/dab-10kw of the checkout'},
@@ -77,7 +80,7 @@ def describe() -> dict:
             'interfaces.yaml': 'harness map, controller card contacts, connectors',
             'floorplan_<board>.yaml': 'placement regions and geometry of one board',
             'routing_<board>.yaml': 'router parameters of one board',
-            'selection.json': 'optional: bridge MOSFETs chosen by a design run (TO-247-4 only)',
+            'board-request.json': 'optional: bridge MOSFETs with ratings and the nominal bus voltages of a design run (TO-247-4 only)',
         },
         limits=['Generated boards are routing candidates for human review: connections can stay open and are reported.',
                 'A clean ERC or DRC is a statement about the generated files under the recorded rules, not a qualification.'],
@@ -121,30 +124,45 @@ def doctor() -> dict:
                     ("numpy in KiCad's Python", bool(cli) and not kicad.get('numpy'))) if absent])
 
 
+def emit(payload: dict, code: int) -> int:
+    """The one JSON object of a contract command on stdout; the readable line goes to stderr."""
+    print(f'aipe-pcb: {payload["outcome"]}: {payload["reason"]}', file=sys.stderr)
+    print(json.dumps(payload, indent=2))
+    return code
+
+
 def new_project(args) -> int:
-    from automation.dab_v1 import requirements as rq, selection
-    target = Path(args.project_dir) / 'requirements'
+    from automation.dab_v1 import board_request
+    project = Path(args.project_dir)
     try:
-        chosen = None
+        request_bytes, origin = None, None
         if args.from_workflows:
-            chosen = selection.from_workflows(json.loads(Path(args.from_workflows).read_text(encoding='utf-8')))
-        elif args.selection:
-            chosen = json.loads(Path(args.selection).read_text(encoding='utf-8'))
-        if chosen is not None:
-            selection.prepare_project(Path(args.project_dir), chosen)
-        else:
-            import shutil
-            target.mkdir(parents=True, exist_ok=True)
-            for path in sorted(rq.TEMPLATE.glob('*.yaml')):
-                shutil.copy2(path, target / path.name)
-            rq.Requirements(target)
-    except selection.SelectionError as error:
-        print(f'selection refused: {error}')
-        return 2
-    print(json.dumps(dict(project_dir=str(Path(args.project_dir).resolve()), requirements=str(target.resolve()),
-                          selection=sorted(chosen['switches']) if chosen else None,
-                          next='from a clone of the repository with KiCad 10: AIPE_DAB_PROJECT_DIR=<project_dir> python -m automation.dab_v1.pipeline --board <board>'), indent=2))
-    return 0
+            request_bytes = (json.dumps(board_request.from_workflows_run(Path(args.from_workflows)), indent=2) + '\n').encode('utf-8')
+            origin = f'converted from the run directory {Path(args.from_workflows).resolve()}'
+        elif args.request:
+            try:
+                request_bytes = Path(args.request).read_bytes()
+            except OSError as error:
+                raise board_request.RequestError(f'the board request could not be read: {error}') from None
+            origin = f'copied unchanged from {Path(args.request).resolve()}'
+        done = board_request.prepare_project(project, request_bytes)
+    except board_request.RequestError as error:
+        return emit(dict(outcome='refused', reason=str(error), project_dir=str(project.resolve()), written=[]), 2)
+    applied = done['applied']
+    target = done['requirements']
+    stored = target / board_request.FILE_NAME
+    return emit(dict(
+        outcome='written',
+        reason=('requirement set written with the board request applied' if applied else
+                'requirement set written without a board request: the boards carry the devices of the requirement files'),
+        project_dir=str(project.resolve()), requirements=str(target.resolve()),
+        request=dict(path=str(stored.resolve()), sha256=done['request_sha256'], origin=origin,
+                     fields_used=applied['fields_used'], fields_ignored=applied['fields_ignored']) if applied else None,
+        selection_applied={side: side in applied['switches'] for side in board_request.SIDES} if applied
+                          else {side: False for side in board_request.SIDES},
+        bridge_devices=applied['switches'] if applied else {},
+        rule_set=dict(requirement_files=done['rule_set']),
+        next='with KiCad 10: AIPE_DAB_PROJECT_DIR=<project_dir> python -m automation.dab_v1.pipeline --board <board>'), 0)
 
 
 def main(argv=None) -> int:
@@ -158,8 +176,8 @@ def main(argv=None) -> int:
     new = sub.add_parser('new-project', help='write a DAB requirement set into a directory of your own')
     new.add_argument('--project-dir', required=True)
     group = new.add_mutually_exclusive_group()
-    group.add_argument('--from-workflows', help='envelope.json of the semiconductor-screening task of an AIPE-Workflows run')
-    group.add_argument('--selection', help='a selection.json')
+    group.add_argument('--request', help='a board request (schema aipe.pcb-agent/board-request/1): devices with ratings and the nominal bus voltages')
+    group.add_argument('--from-workflows', metavar='RUN_DIR', help='directory of an AIPE-Workflows run; its screening and requirements records become the board request')
     args = parser.parse_args(argv)
     if args.command == 'describe':
         print(json.dumps(describe(), indent=2))

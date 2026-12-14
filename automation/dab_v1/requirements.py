@@ -19,7 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 # The project directory holds requirements/ (inputs) and receives every generated file.  It is the repository's
 # example unless AIPE_DAB_PROJECT_DIR names another directory, which is how a run outside the repository (for
-# instance an AIPE-Workflows run with its own device selection, see automation/dab_v1/selection.py) gets its own boards.
+# instance an AIPE-Workflows run with its own device selection, see automation/dab_v1/board_request.py) gets its own boards.
 PROJECT_DIR_ENV = 'AIPE_DAB_PROJECT_DIR'
 # Copy of the example's requirement files shipped inside the package (kept identical by tests/test_cli.py), so that an
 # installed wheel can load, check and hand out a requirement set without a checkout of the repository.
@@ -267,8 +267,8 @@ def rel(path) -> str:
 
 def requirement_files() -> dict:
     files = {p.stem: p for p in sorted(REQUIREMENTS.glob('*.yaml'))}
-    if (REQUIREMENTS / 'selection.json').is_file():
-        files['selection'] = REQUIREMENTS / 'selection.json'
+    if (REQUIREMENTS / 'board-request.json').is_file():
+        files['board-request'] = REQUIREMENTS / 'board-request.json'
     return files
 
 
@@ -284,10 +284,12 @@ class Requirements:
         self.floorplans = {b: load_yaml(self.root / f'floorplan_{b}.yaml') for b in BOARDS}
         self.routing = {b: load_yaml(self.root / f'routing_{b}.yaml') for b in BOARDS}
         self.selection = None
-        selection_path = self.root / 'selection.json'
-        if selection_path.is_file():
-            from automation.dab_v1 import selection
-            self.selection = selection.apply(self.components, json.loads(selection_path.read_text(encoding='utf-8')))
+        from automation.dab_v1 import board_request
+        if (self.root / 'selection.json').is_file():
+            raise board_request.RequestError(board_request.REMOVED_SELECTION)
+        request_path = self.root / board_request.FILE_NAME
+        if request_path.is_file():  # the record of what the request changed; None when the requirement files stand alone
+            self.selection = board_request.apply(self.components, json.loads(request_path.read_text(encoding='utf-8')), self.constraints)
         self.validate()
 
     def board(self, board: str) -> dict:

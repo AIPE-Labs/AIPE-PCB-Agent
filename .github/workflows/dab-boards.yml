@@ -19,7 +19,7 @@ on:
       - examples/dab-10kw/requirements/**
       - .github/workflows/dab-boards.yml
       - automation/setup/install_kicad_ubuntu.sh
-      - tests/fixtures/workflows-semiconductor-screening.json
+      - tests/fixtures/workflows-run/**
 
 concurrency:
   group: dab-boards-${{ github.ref }}
@@ -71,8 +71,8 @@ jobs:
         run: bash automation/setup/install_kicad_ubuntu.sh
       - name: Requirement set with the device selection of the recorded AIPE-Workflows run
         run: |
-          python3 -m automation.dab_v1.selection --project-dir "$AIPE_DAB_PROJECT_DIR" \
-            --from-workflows tests/fixtures/workflows-semiconductor-screening.json
+          python3 -m automation.cli new-project --project-dir "$AIPE_DAB_PROJECT_DIR" \
+            --from-workflows tests/fixtures/workflows-run
       - name: Generate the schematic, run ERC and place the board outside the repository tree
         run: python3 -m automation.dab_v1.pipeline --board primary-power --stages schematic,floorplan
       - name: The generated board carries the selected device, not the example's
@@ -111,7 +111,7 @@ jobs:
           python -m build --wheel --outdir "$RUNNER_TEMP/dist" src
           python -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/pip" install "$RUNNER_TEMP"/dist/*.whl
-          cp src/tests/fixtures/workflows-semiconductor-screening.json "$RUNNER_TEMP/envelope.json"
+          cp -r src/tests/fixtures/workflows-run "$RUNNER_TEMP/workflows-run"
           rm -rf src
           mkdir "$RUNNER_TEMP/empty" "$RUNNER_TEMP/boards"
       - name: Requirement set with a run's devices, then schematic, ERC and placement, all from the wheel
@@ -123,7 +123,7 @@ jobs:
           export PATH="$RUNNER_TEMP/venv/bin:$PATH"
           python -c "import automation.cli as c; print(c.__file__); assert 'site-packages' in c.__file__"
           aipe-pcb doctor --require-kicad
-          aipe-pcb new-project --project-dir "$AIPE_DAB_PROJECT_DIR" --from-workflows "$RUNNER_TEMP/envelope.json"
+          aipe-pcb new-project --project-dir "$AIPE_DAB_PROJECT_DIR" --from-workflows "$RUNNER_TEMP/workflows-run"
           python -m automation.dab_v1.pipeline --board primary-power --stages schematic,floorplan
       - name: The board is in the named directory, carries the selected device, and nothing was written elsewhere
         run: |
