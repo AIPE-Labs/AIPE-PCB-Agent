@@ -2,12 +2,13 @@
 
 Status: **draft, not implemented**. This document proposes the command-line contract by which another program
 (AIPE-Workflows first) gets boards for its own design run: from an installed package, into a directory the caller
-names, without a checkout. Every section says what today's code (v0.3.0) already does and what has to change. Nothing
+names, without a checkout. It is planned in two releases: 0.4.0 implements this contract on the present import name
+(`automation`), 0.5.0 renames the package to `aipe_pcb`; the commands below are the same in both. Every section says what today's code (v0.3.0) already does and what has to change. Nothing
 here is promised until both sides have agreed and 0.4.0 implements it.
 
-The words used for a result are fixed here and in the JSON: `verified_clean`, `open_connections`, `findings`,
-`refused`, `not_executed`, `failed` (section 5). Only `verified_clean` is a pass; a board with open connections never
-looks like one.
+The words used for a result are fixed here and in the JSON: `generated_clean`, `generated_not_clean`, `partial`,
+`refused`, `not_executed`, `failed` (section 5). Only `generated_clean` is a pass; a board with open connections, with
+any ERC or DRC finding, or built only in part never looks like one.
 
 ## 1. What the caller needs installed
 
@@ -30,7 +31,7 @@ JSON object on stdout as its last output and uses the exit codes of section 5.
 
 | Command | Does | Writes |
 |---|---|---|
-| `aipe-pcb new-project --project-dir DIR [--request REQUEST.json \| --from-workflows ENVELOPE.json]` | requirement set for a run; validates the request; applies and records it | `DIR/requirements/*.yaml`, `DIR/requirements/board-request.json` (the request as consumed), `DIR/requirements/selection.json` |
+| `aipe-pcb new-project --project-dir DIR [--request REQUEST.json \| --from-workflows ENVELOPE.json]` | requirement set for a run; validates the request; applies and records it | `DIR/requirements/*.yaml`, `DIR/requirements/board-request.json` (the request as consumed, or as converted from the envelope) |
 | `aipe-pcb build --project-dir DIR --board BOARD\|all [--time-budget S] [--stages ...] [--resume]` | schematic and libraries, ERC, placement, pours, routing; then `verify` | `DIR/<board>/` (KiCad project), `DIR/design/`, `DIR/pcb/`, plus everything `verify` writes |
 | `aipe-pcb verify --project-dir DIR --board BOARD\|all` | ERC, DRC with schematic parity and refilled zones, netlist equality, routing completeness, exports, layout records; writes the summaries | `DIR/verification/`, `DIR/manufacturing/<board>/`, `DIR/summary_<board>.json`, `DIR/summary.json` |
 | `aipe-pcb summary --project-dir DIR [--board BOARD\|all]` | prints the stored summary; runs nothing | nothing |
@@ -57,46 +58,58 @@ the contract.
 ```json
 {
   "schema": "aipe.pcb-agent/board-request/1",
-  "source": {"kind": "aipe-workflows", "run_id": "...", "state_id": "...", "state_sha256": "...",
-             "files": [{"path": "tasks/semiconductor-screening/envelope.json", "sha256": "..."}]},
+  "source": {"kind": "aipe-workflows", "run_id": "...", "task_id": "semiconductor-screening",
+             "state_id": "...", "state_sha256": "...", "dataset_sha256": "..."},
   "switches": {
-    "primary":   {"part_number": "C4MS047120K", "manufacturer": "Wolfspeed", "package": "TO-247-4", "integration": "discrete",
-                  "vds_rating_V": 1200, "id_rating_A": 37.0, "rth_junction_to_case_K_per_W": 0.635, "device_id": "wolfspeed_c4ms047120k"},
-    "secondary": {"part_number": "C3M0025065K", "manufacturer": "Wolfspeed", "package": "TO-247-4", "integration": "discrete",
-                  "vds_rating_V": 650, "id_rating_A": 70.0, "rth_junction_to_case_K_per_W": 0.458, "device_id": "wolfspeed_c3m0025065k"}
+    "primary":   {"mpn": "C4MS047120K", "maker": "Wolfspeed", "package": "TO-247-4", "integration": "discrete",
+                  "vds_rating_V": 1200, "id_rating_A": 37.0, "dc_bus_V": 799.4, "device_id": "wolfspeed_c4ms047120k"},
+    "secondary": {"mpn": "C3M0025065K", "maker": "Wolfspeed", "package": "TO-247-4", "integration": "discrete",
+                  "vds_rating_V": 650, "id_rating_A": 70.0, "dc_bus_V": 400.0, "device_id": "wolfspeed_c3m0025065k"}
   },
-  "operating_point": {"primary_dc_bus_V": 800, "secondary_dc_bus_V": 400, "power_W": 10000, "switching_frequency_Hz": 100000},
   "informative": {"currents": {}, "magnetics": {}, "cooling": {}, "insulation": {}}
 }
 ```
 
-Required: `schema`, `source.kind`, and at least one side of `switches` with `part_number`, `manufacturer`, `package`.
-A side that is absent keeps the device of the requirement file, and the summary says so.
+Required: `schema`, `source.kind`, and at least one side of `switches` with `mpn`, `maker`, `package`,
+`vds_rating_V` and `dc_bus_V`. The JSON Schema ships in the package and `describe` names it. The file format of 0.3.0
+(`selection.json`, `schema: 1`, without voltages) is still read by `--selection` for one release and is converted; it
+cannot pass the voltage checks and is therefore accepted only with `--allow-unrated`, which the summary records.
+
+A side that is absent keeps the device of the requirement file. That board's summary then says
+`selection_applied: false`, names the kept device, and must not be read as driven by the run (a caller that needs both
+boards to follow the run treats `false` as its own failure).
 
 ### Used
 
 | Field | Effect on the board |
 |---|---|
-| `switches.<side>.part_number`, `.manufacturer` | value and part number of the four bridge MOSFETs of that board: schematic, BOM, model records |
+| `switches.<side>.mpn`, `.maker` | value and part number of the four bridge MOSFETs of that board: schematic, BOM, model records |
 | `switches.<side>.package`, `.integration` | must be a discrete TO-247-4; otherwise refused |
-| `switches.<side>.vds_rating_V` | checked against the bus voltage the board is designed for (800 V primary, 400 V secondary; with a 450 V envelope on the secondary); a device rated below it is refused |
-| `operating_point.<side>_dc_bus_V` | checked against the same design voltage; a run whose bus is higher than the board's is refused, because the spacing classes would be too small |
-| `switches.<side>.rth_junction_to_case_K_per_W`, `.id_rating_A`, `.device_id` | recorded on the part; no geometry depends on them |
+| `switches.<side>.vds_rating_V` | must not be below the bus voltage in that board's requirement file (800 V primary, 400 V secondary); otherwise refused |
+| `switches.<side>.dc_bus_V` | the run's bus voltage; must not be above the bus voltage in that board's requirement file, whose spacing classes were made for it; otherwise refused. A lower value is accepted and recorded |
+| `switches.<side>.id_rating_A`, `.device_id` | recorded on the part; no geometry depends on them |
 | `source.*` | recorded as provenance |
 
-From an envelope, `--from-workflows` takes `outputs.<side>_selected` (never `<side>_top_ranked_overall`, which may be
-a module), `outputs.<side>_loss_evaluation.dc_bus_voltage_V`, `outputs.dataset_sha256`, `task_id`, `source_state_id`
-and `source_state_sha256`.
+No derating margin is checked: a 650 V device on a 400 V bus and a 1200 V device on an 800 V bus are both accepted
+because the rating is not below the bus. Choosing the margin is the job of the device screening, and every summary
+says that the board did not check it.
+
+From an envelope, `--from-workflows` takes `outputs.<side>_selected` (`part_number`, `manufacturer`, `package`,
+`integration`, `vds_rating_V`, `id_rating_A`; never `<side>_top_ranked_overall`, which may be a module),
+`outputs.<side>_device_id`, `outputs.<side>_loss_evaluation.dc_bus_voltage_V`, `outputs.dataset_sha256`, `task_id`,
+`source_state_id` and `source_state_sha256`, and writes the board request from them.
 
 ### Refused
 
-Exit code 2, no board file written, `outcome: "refused"` with a `reason` in the JSON printed on stdout, whose first
-line is `selection refused: <reason>`:
+Exit code 2, `outcome: "refused"` with a `reason` in the JSON printed on stdout, whose first line is `selection
+refused: <reason>`. A refusal is a property of the call, not of a board: nothing is written, no requirement directory
+and no board directory is created:
 
 - a package other than TO-247-4 (spellings `TO-247-4`, `TO247-4`, `TO-247-4L`, `TO247 4 lead` are accepted) or
   `integration: "module"`: floorplan, footprint and lead order are for that package only. The reason says that a
   module needs gate-driver and control boards, not this board;
-- `vds_rating_V` below the design bus voltage of its board, or `<side>_dc_bus_V` above it;
+- `vds_rating_V` below the bus voltage of its board's requirement file, or `dc_bus_V` above it; the reason gives both
+  numbers;
 - a request without the required fields, with an unknown `schema`, or naming a side other than `primary`/`secondary`.
 
 Today: the package and malformed-input refusals exist (for `--selection` and `--from-workflows`); the two voltage
@@ -138,9 +151,13 @@ inductor; board outline, stack-up, part count, controller, sensing and connector
 {
   "schema": "aipe.pcb-agent/board-summary/1",
   "board": "primary-power",
-  "outcome": "open_connections",
+  "outcome": "generated_not_clean",
   "outcome_exit_code": 4,
-  "reason": "26 connections are not routed",
+  "not_clean_reasons": ["open_connections", "drc_warnings"],
+  "reason": "26 connections are not routed; 18 DRC warnings (track_dangling)",
+  "stages_completed": ["schematic", "floorplan", "copper", "route", "verify"],
+  "selection_applied": true,
+  "bridge_devices": {"mpn": "C4MS047120K", "from": "board request", "replaced": "C3M0075120K", "derating_margin_checked": false},
   "statement": {
     "is": "A CAD statement about the generated files under the recorded rule set: ERC and DRC counts, pad/net equality, export hashes.",
     "is_not": "Not a statement that the board is correct, complete or manufacturable. Nothing was fabricated, energised or measured."
@@ -148,15 +165,16 @@ inductor; board outline, stack-up, part count, controller, sensing and connector
   "tools": {"aipe_pcb_agent": "0.4.0", "kicad": "10.0.8", "python": "3.12.3", "pcbnew": "10.0.8", "numpy": "1.26.4"},
   "rule_set": {"id": "DAB-V1 / IEC 60664-1 reference table, PD2, material group I", "requirement_sha256": {"components": "...", "design_constraints": "..."},
                "design_rules": {"path": "primary-power/dab-primary.kicad_dru", "sha256": "..."}},
-  "request": {"sha256": "...", "used": ["switches.primary.part_number", "switches.primary.package", "switches.primary.vds_rating_V"],
-              "ignored": ["informative.currents", "informative.magnetics", "informative.cooling"],
-              "applied": {"primary": {"part_number": "C4MS047120K", "package": "TO-247-4", "replaced": "C3M0075120K"}}},
+  "request": {"path": "requirements/board-request.json", "sha256": "...",
+              "fields_used": ["switches.primary.mpn", "switches.primary.maker", "switches.primary.package", "switches.primary.vds_rating_V", "switches.primary.dc_bus_V", "source"],
+              "fields_ignored": ["switches.secondary", "informative.currents", "informative.magnetics", "informative.cooling", "informative.insulation"]},
   "not_driven_by_the_run": ["track and pour widths", "gate drive network", "spacing classes", "heat sink", "magnetics", "outline and stack-up"],
   "erc": {"executed": true, "errors": 0, "warnings": 0, "excluded": 0, "report": "verification/erc/<stamp>/erc.json", "report_sha256": "..."},
   "drc": {"executed": true, "errors": 0, "warnings": 18, "excluded": 0, "by_type": {"track_dangling": 18},
           "schematic_parity_errors": 0, "report": "verification/drc/<stamp>/drc.json", "report_sha256": "..."},
   "routing": {"connections_total": 1203, "connections_open": 26, "open_nets": ["BIAS_ENF", "VEEA_BL"],
-              "tracks": 2501, "vias": 436, "pours": 22, "time_budget_s": 2700, "time_budget_reached": false},
+              "tracks": 2501, "vias": 436, "pours": 22,
+              "budget": {"work_expansions": null, "wall_time_s": 2700}, "stopped_by": "completed"},
   "netlist_equality": {"executed": true, "model_schematic_board_equal": true, "schematic_mismatches": 0, "board_mismatches": 0},
   "exports": {"executed": true, "status": "passed"},
   "files": [{"path": "primary-power/dab-primary.kicad_pcb", "bytes": 3195827, "sha256": "..."}],
@@ -188,32 +206,39 @@ One vocabulary, as the exit code of `build` and `verify` and as `outcome` with a
 
 | Outcome | Exit | Meaning | Summary written |
 |---|---|---|---|
-| `verified_clean` | 0 | every stage ran; ERC 0 errors; DRC 0 errors; 0 open connections; parity 0; netlists equal; exports complete. **The only pass.** | yes |
-| `failed` | 1 | a stage crashed or exceeded its process timeout, or the records are inconsistent (netlists differ, exports incomplete, a record missing). `failed_stage` names the stage reached. Never reported as verified, and no ERC/DRC counts are given for a board whose verification did not finish | yes when the run got as far as writing one |
-| `refused` | 2 | the request or the requirement set was refused before anything was generated | on stdout only; no board files |
-| `not_executed` | 3 | KiCad 10 (or its Python with `pcbnew` and numpy) was not found, or it is not major version 10; nothing was generated | on stdout only |
-| `open_connections` | 4 | generated and verified, records consistent, no ERC/DRC/parity error, but at least one connection is not routed. `routing.time_budget_reached` says whether the router stopped at its time box | yes |
-| `findings` | 5 | generated and verified, records consistent, and ERC, DRC or parity report at least one error (open connections may be present too and are counted) | yes |
+| `generated_clean` | 0 | every stage ran; ERC 0 findings; DRC 0 findings; 0 open connections; parity 0; netlists equal; exports complete. **The only pass.** | yes |
+| `failed` | 1 | a stage crashed or exceeded its process timeout, or the records are inconsistent (netlists differ, exports incomplete, a record missing). `failed_stage` names the stage reached. Never reported as verified; no ERC/DRC counts are given for a verification that did not finish | yes when the run got as far as writing one |
+| `refused` | 2 | the request or the requirement set was refused before anything was generated | on stdout only |
+| `not_executed` | 3 | KiCad 10, or its Python with `pcbnew` and numpy, was not found, or KiCad is not major version 10; nothing was generated | on stdout only |
+| `generated_not_clean` | 4 | every stage ran and the records are consistent, but the board is not clean. `not_clean_reasons` lists why, from a fixed vocabulary: `open_connections`, `erc_errors`, `erc_warnings`, `drc_errors`, `drc_warnings`, `schematic_parity` | yes |
+| `partial` | 5 | only some stages were asked for (`--stages`) and they ran; `stages_completed` lists them. With `schematic,floorplan`: the ERC result is given, and the statement says that nothing was routed and no DRC was run. A partial build is never clean and never not-clean: it is not a board | yes |
 
-The router's time box is not a failure: a router that stops at its box still pours, fills and saves the board, which
-is then verified and comes out as `open_connections`. A process that has to be killed is `failed`.
+`refused` and `not_executed` are properties of the call, not of a board: they are decided before any board is touched,
+and no board directory is created. With `--board all` they apply to the whole call.
 
-Warnings: ERC and DRC warnings are counted and listed by type and do not change the outcome, with one exception that
-is not a judgement call: `track_dangling` warnings accompany open connections and disappear with them. If the caller
-wants any warning to block a pass, `--warnings-as-findings` turns warnings into `findings`.
+Any ERC or DRC finding of any severity keeps a board out of `generated_clean`; there is no list of acceptable
+warnings. If one is ever agreed, it will be a versioned file in the package that the summary names and hashes.
 
-For `--board all` the exit code is that of the worst board in the order failed > not_executed > findings >
-open_connections > verified_clean; each board's own outcome is in `summary.json`. Today's three boards would report
-`open_connections`.
+The router's own budget is not a failure: a router that stops at its budget still pours, fills and saves the board,
+which is then verified and comes out as `generated_not_clean` with `open_connections`, and `routing.stopped_by` says
+what stopped it (`completed`, `work_budget` or `wall_time_limit`). A process that has to be killed is `failed`.
+`build` prints the budget it will use before it starts; the caller's own timeout has to be larger than the wall-time
+limit plus the time of verification and exports (about 15 minutes on a GitHub runner).
+
+For `--board all` the exit code is that of the worst board in the order failed > generated_not_clean >
+generated_clean; each board's own outcome is in `summary.json`. Today's three boards would report
+`generated_not_clean` with `open_connections` and `drc_warnings`.
 
 Knowing before running: `aipe-pcb doctor` prints JSON with `can_generate_boards` and `missing_for_board_generation`
-and, with `--require-kicad`, exits 3 when a build would be `not_executed`, 0 otherwise. `aipe-pcb --version` prints
-the distribution version, which is also `tools.aipe_pcb_agent` in every summary.
+(KiCad 10, `pcbnew`, numpy in KiCad's Python) and, with `--require-kicad`, exits 3 when a build would be
+`not_executed`, 0 otherwise. `aipe-pcb --version` prints the distribution version, which is also
+`tools.aipe_pcb_agent` in every summary, so a caller can key its reuse on it from outside the environment.
 
 Today: the pipeline exits 1 for both a crashed stage and open connections; `ci_gate` tells them apart (exit 1 for a
-broken run, 0 with a warning for open connections, 1 with `--require-routed`). KiCad absent is a `FileNotFoundError`
-traceback from `build`. `doctor` exists and reports `can_generate_boards`, but counts a missing checkout as missing
-and uses exit code 2 with `--require-kicad`; `--version` exists.
+broken run, 0 with a warning for open connections, 1 with `--require-routed`). A partial run is not marked as such.
+KiCad absent is a `FileNotFoundError` traceback from the pipeline. `doctor` exists and reports `can_generate_boards`,
+but counts a missing checkout as missing, does not look for numpy in KiCad's Python, and uses exit code 2 with
+`--require-kicad`; `--version` exists.
 
 ## 6. Time, resuming, determinism
 
@@ -229,7 +254,25 @@ On the runner a power board spends about 1 min before routing, 17 min routing an
 exports. The three boards are independent and can run in parallel jobs. `--stages schematic,floorplan` (schematic,
 ERC, placement) takes about 3 min and is enough to show that a selection reached the board.
 
-Resuming: a board is built in five stages (schematic, floorplan, copper, route, verify) and every stage reads the
+### A budget of work instead of a time box (assessed for 0.4.0)
+
+The control board's result depends on the machine only because the router's budget is wall time. The router already
+counts the nodes each search expands (`max_nodes` limits one search by that count), and the time box is tested at
+seven places: between router phases, before a further signal-order trial (with a prediction from the previous
+trial's duration), before each rip-up round, and per net in the final retry. Replacing those tests by a cumulative
+count of expanded nodes is a contained change to one module (`grid_router.py`), covered by the host tests, and gives
+the same copper on any machine for the same inputs; the wall-time limit stays as a safety net, and `stopped_by` says
+which of the two ended the routing. What it needs beyond the code: one calibration run per board on the CI runner to
+read the number of expansions that corresponds to today's behaviour, and the acceptance that a slow machine then
+takes longer instead of routing less (the control board, cut at 45 minutes on the runner today, would run until its
+work budget is spent; estimated one and a half to two hours there). Plan: 0.4.0 records the cumulative expansions and
+`stopped_by` in every summary, and switches the budget to expansions if the calibration run shows the control board
+finishing inside the workflow's time limit; otherwise the switch moves to 0.5.0 and 0.4.0 ships the wall-time box
+with `stopped_by: wall_time_limit` visible. The time box is not enlarged to hide the difference.
+
+### Resuming
+
+A board is built in five stages (schematic, floorplan, copper, route, verify) and every stage reads the
 files of the one before. Contract: each finished stage writes a record `DIR/.work/<board>/<stage>.json` holding the
 SHA-256 of the board request, of every requirement file, of the stage's input files and the tool versions. `build
 --resume` skips a stage only when its record exists, every recorded hash equals the current one and its output files
@@ -243,9 +286,11 @@ gives the same copper item for item on the same machine speed (the power boards 
 Linux: 2501/2598 tracks, 436/449 vias, 26/23 open), but **not** byte-identical board files: KiCad assigns fresh random
 identifiers to tracks, vias and zones on every run, and reports and manifests carry timestamps and absolute paths. The
 control board is **not** reproducible across machines today: its router reaches the time box, so a slower machine
-routes less (24 open connections on the workstation, 61 on the runner). Stable run to run on one machine: every count in the summary, the schematic, the placement, the rule file. Not stable:
-the bytes and SHA-256 of routed boards, of reports and of exports derived from them, `wall_time_s`, `timestamps`. A
-caller must therefore compare counts and the hashed inputs, not file bytes, and must treat the control board's open-connection count as machine-dependent
+routes less (24 open connections on the workstation, 61 on the runner). What a regression reference may rely on: times of day appear only in `timestamps`; report directories that carry a
+time stamp in their name are listed in `files` with the path as written; and apart from those paths, `timestamps`,
+`wall_time_s`, the SHA-256 of routed boards and of the reports and exports derived from them, and the routing counts
+of a board whose router was stopped by the wall-time limit, a summary contains nothing that changes between two runs
+with the same inputs and tool versions. A caller must therefore compare counts and the hashed inputs, not file bytes, and must treat the control board's open-connection count as machine-dependent
 until the time box no longer binds.
 
 ## 7. Where files go
@@ -282,10 +327,11 @@ under `verification/`, not at the top.
    scheduled or dispatched workflow with one board per job; the 3-minute short build (`--stages
    schematic,floorplan`) fits a per-pull-request job and shows that the run's devices are on the board, without ERC of a
    routed board or any DRC.
-6. **Board request, voltage checks, resume records, the split of open connections from findings.** All new.
-7. **The control board's machine dependence.** Not solved by this contract. Options: a larger time box for that
-   board, or reporting `time_budget_reached: true` (in the proposed summary) so the caller can see why counts differ.
-8. **Package name.** `aipe_pcb` becomes the import name in 0.4.0, with `automation` kept as a compatibility package
-   for two releases; the commands above do not depend on the import name.
+6. **Board request, voltage checks, `selection_applied`, the `partial` outcome, resume records.** All new.
+7. **The control board's machine dependence.** Made visible by `routing.stopped_by` at the least; removed if the
+   work budget of section 6 can replace the time box in 0.4.0. `doctor` does not yet check numpy in KiCad's Python.
+
+Moved to 0.5.0: the import name becomes `aipe_pcb`, with `automation` kept as a compatibility package for two releases.
+The commands of this contract do not depend on the import name.
 
 Not in this contract: finishing the routing, any layout-quality claim, boards for other topologies or packages.
