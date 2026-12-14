@@ -53,12 +53,30 @@ def paths(req, board: str) -> dict:
                 manufacturing=rq.MANUFACTURING / board, verification=rq.VERIFICATION)
 
 
+def copy_latest(kind: str, board: str, report) -> str | None:
+    """Copy the newest report to the stable path verification/<kind>/latest/<board>/<kind>.json; returns that path."""
+    if not report or not Path(report).is_file():
+        return None
+    target = rq.VERIFICATION / kind / 'latest' / board / f'{kind}.json'
+    target.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(report, target)
+    return rq.rel(target)
+
+
 def stage_erc(req, board: str) -> dict:
     p = paths(req, board)
     code, manifest = run_check('erc', p['sch'], p['verification'] / 'erc', cli=find_kicad_cli())
     data = read(manifest)
+    report = read(data['report']) if data.get('report') and Path(data['report']).exists() else {}
+    by_severity, by_type = {}, {}
+    for sheet in report.get('sheets', []):
+        for v in sheet.get('violations', []):
+            by_severity[v.get('severity')] = by_severity.get(v.get('severity'), 0) + 1
+            by_type[f"{v.get('type')}:{v.get('severity')}"] = by_type.get(f"{v.get('type')}:{v.get('severity')}", 0) + 1
+    latest = copy_latest('erc', board, data.get('report'))
     return dict(exit_code=code, manifest=rq.rel(manifest), finding_count=data.get('finding_count'), status=data.get('status'),
-                report_sha256=data.get('report_sha256'))
+                report_sha256=data.get('report_sha256'), report=rq.rel(data['report']) if data.get('report') else None, latest=latest,
+                by_severity=dict(sorted(by_severity.items())), by_type=dict(sorted(by_type.items())))
 
 
 def stage_drc(req, board: str) -> dict:
@@ -80,7 +98,7 @@ def stage_drc(req, board: str) -> dict:
                 unconnected_nets[net] = unconnected_nets.get(net, 0) + 1
     return dict(exit_code=code, manifest=rq.rel(manifest), finding_counts=data.get('finding_counts'), status=data.get('status'),
                 by_type=dict(sorted(by_type.items())), ignored_checks=report.get('ignored_checks', []), report_sha256=data.get('report_sha256'),
-                report=rq.rel(data['report']) if data.get('report') else None,
+                report=rq.rel(data['report']) if data.get('report') else None, latest=copy_latest('drc', board, data.get('report')),
                 unconnected_nets=dict(sorted(unconnected_nets.items(), key=lambda kv: (-kv[1], kv[0]))),
                 note='KiCad lists at most about 500 unconnected items per report; counts are of listed items (pad ends), not of nets')
 

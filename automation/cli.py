@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import json
+import os
 import platform
 import sys
 from pathlib import Path
@@ -88,40 +89,51 @@ def describe() -> dict:
 
 
 def doctor() -> dict:
-    from automation.setup.detect_kicad import find_kicad_cli
-    import subprocess
-    try:
-        cli = find_kicad_cli()
-        problem = None if cli else 'kicad-cli not found (AIPE_KICAD_CLI, PATH, conventional install folders)'
-    except FileNotFoundError as error:
-        cli, problem = None, str(error)
-    kicad = dict(found=bool(cli), path=str(cli) if cli else None, version=None, is_version_10=False, problem=problem)
-    if cli:
-        try:
-            kicad['version'] = subprocess.run([str(cli), 'version'], capture_output=True, text=True, timeout=30).stdout.strip() or None
-        except (OSError, subprocess.SubprocessError) as error:
-            kicad['problem'] = f'kicad-cli did not run: {error}'
-        kicad['is_version_10'] = bool(kicad['version'] and kicad['version'].startswith('10.'))
-        python = cli.parent / ('python.exe' if sys.platform == 'win32' else 'python3')
-        kicad.update(python=str(python) if python.is_file() else None, pcbnew=None, numpy=None)
-        if python.is_file():
-            # placement and routing run under this interpreter: it needs pcbnew and numpy of its own
-            for module, expression in (('pcbnew', 'pcbnew.Version()'), ('numpy', 'numpy.__version__')):
-                try:
-                    probe = subprocess.run([str(python), '-c', f'import {module}; print({expression})'], capture_output=True, text=True, timeout=60)
-                    kicad[module] = probe.stdout.strip() if probe.returncode == 0 else None
-                except (OSError, subprocess.SubprocessError):
-                    kicad[module] = None
+    from automation.dab_v1 import contract
+    found = contract.detect()
     root = checkout_root()
     modules = {name: importlib.util.find_spec(name) is not None for name in ('numpy', 'yaml', 'shapely', 'scipy')}
     return dict(version=version(), python=platform.python_version(), platform=platform.platform(),
-                packages=modules, kicad=kicad, checkout=str(root) if root else None,
-                can_self_test=modules['numpy'],
-                can_generate_boards=bool(kicad['is_version_10'] and kicad.get('pcbnew') and kicad.get('numpy')),
-                missing_for_board_generation=[text for text, absent in (
-                    ('KiCad 10 with kicad-cli', not kicad['is_version_10']),
-                    ("pcbnew in KiCad's Python (next to kicad-cli)", bool(cli) and not kicad.get('pcbnew')),
-                    ("numpy in KiCad's Python", bool(cli) and not kicad.get('numpy'))) if absent])
+                packages=modules, kicad=found['kicad'], checkout=str(root) if root else None,
+                can_self_test=modules['numpy'], can_generate_boards=found['can_generate_boards'],
+                missing_for_board_generation=found['missing_for_board_generation'], tools=found['tools'])
+
+
+def use_project(project_dir) -> Path:
+    """Fix the project directory of the generators; they read it from the environment when first imported."""
+    project = Path(project_dir).expanduser().resolve()
+    os.environ['AIPE_DAB_PROJECT_DIR'] = str(project)
+    loaded = sys.modules.get('automation.dab_v1.requirements')
+    if loaded is not None and loaded.EXAMPLE != project:
+        raise RuntimeError('the generators were already loaded for another project directory in this process; use one process per project')
+    return project
+
+
+def boards_of(value: str) -> list:
+    return ['primary-power', 'secondary-power', 'control'] if value == 'all' else [value]
+
+
+def run_contract(args) -> int:
+    project = use_project(args.project_dir)
+    from automation.dab_v1 import contract
+    if args.command == 'build':
+        stages = [s.strip() for s in args.stages.split(',') if s.strip()]
+        ordered = [s for s in contract.STAGES if s in stages]
+        if not stages or set(stages) - set(contract.STAGES) or ordered != stages:
+            payload, code = dict(outcome='refused', reason=f'--stages must be some of {",".join(contract.STAGES)} in that order (got {args.stages!r})'), 2
+        elif args.work_budget is not None:
+            payload, code = dict(outcome='refused', reason='--work-budget is not available in this release: the router is stopped by '
+                                 '--time-budget (seconds) only; the work it did is reported as routing.expansions'), 2
+        elif args.time_budget <= 0:
+            payload, code = dict(outcome='refused', reason='--time-budget must be a positive number of seconds'), 2
+        else:
+            payload, code = contract.build(project, boards_of(args.board), stages, args.time_budget, args.resume)
+    elif args.command == 'verify':
+        payload, code = contract.verify(project, boards_of(args.board))
+    else:
+        payload, code = contract.stored(project, boards_of(args.board) if args.board else None)
+    payload.setdefault('project_dir', str(project))
+    return emit(payload, code)
 
 
 def emit(payload: dict, code: int) -> int:
@@ -171,21 +183,37 @@ def main(argv=None) -> int:
     sub = parser.add_subparsers(dest='command', required=True)
     sub.add_parser('describe', help='commands, what each needs, inputs, outputs and exit codes as JSON')
     doc = sub.add_parser('doctor', help='what is installed here, as JSON')
-    doc.add_argument('--require-kicad', action='store_true', help='exit 2 when KiCad 10 is not found')
+    doc.add_argument('--require-kicad', action='store_true', help='exit 3 when a board build would be not_executed (KiCad 10, pcbnew or numpy in its Python missing)')
     sub.add_parser('self-test', help='check the pure-Python parts; needs no KiCad and no checkout')
     new = sub.add_parser('new-project', help='write a DAB requirement set into a directory of your own')
     new.add_argument('--project-dir', required=True)
     group = new.add_mutually_exclusive_group()
     group.add_argument('--request', help='a board request (schema aipe.pcb-agent/board-request/1): devices with ratings and the nominal bus voltages')
     group.add_argument('--from-workflows', metavar='RUN_DIR', help='directory of an AIPE-Workflows run; its screening and requirements records become the board request')
+    choices = ['primary-power', 'secondary-power', 'control', 'all']
+    bld = sub.add_parser('build', help='generate boards in DIR and verify them; stdout is one JSON object, the exit code is the outcome')
+    bld.add_argument('--project-dir', required=True)
+    bld.add_argument('--board', required=True, choices=choices)
+    bld.add_argument('--time-budget', type=float, default=2700.0, help='seconds of routing per board after which the router stops, pours and saves (default 2700)')
+    bld.add_argument('--work-budget', type=int, default=None, help='not available in this release')
+    bld.add_argument('--stages', default='schematic,floorplan,copper,route,verify', help='a leading or trailing part gives a partial build')
+    bld.add_argument('--resume', action='store_true', help='skip the stages whose records and files are unchanged')
+    ver = sub.add_parser('verify', help='ERC, DRC, netlist equality, exports and the summaries for boards that exist in DIR')
+    ver.add_argument('--project-dir', required=True)
+    ver.add_argument('--board', required=True, choices=choices)
+    summ = sub.add_parser('summary', help='print the stored summary; runs nothing')
+    summ.add_argument('--project-dir', required=True)
+    summ.add_argument('--board', choices=choices)
     args = parser.parse_args(argv)
+    if args.command in ('build', 'verify', 'summary'):
+        return run_contract(args)
     if args.command == 'describe':
         print(json.dumps(describe(), indent=2))
         return 0
     if args.command == 'doctor':
         report = doctor()
         print(json.dumps(report, indent=2))
-        return 2 if args.require_kicad and not report['can_generate_boards'] else 0
+        return 3 if args.require_kicad and not report['can_generate_boards'] else 0
     if args.command == 'self-test':
         from automation import selftest
         return selftest.run()

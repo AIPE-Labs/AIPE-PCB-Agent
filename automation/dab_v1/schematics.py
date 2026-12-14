@@ -15,8 +15,6 @@ from pathlib import Path
 
 from automation.dab_v1 import footprints as fpt, model, requirements as rq, rules
 from automation.kicad_tools import project_footprints as pf, project_schematic as ps
-from automation.kicad_tools.run_check import run_check
-from automation.setup.detect_kicad import find_kicad_cli
 
 PRESENTATION = dict(style='wired', exclude_supply=['SW5'], max_row_mm=250)
 
@@ -85,9 +83,8 @@ def generate(req, board: str, *, erc: bool = False) -> dict:
                    symbol_fallbacks=result['symbol_fallbacks'], flags=flags, library=libraries['libraries'], custom_footprints=sorted(custom),
                    erc=None)
     if erc:
-        code, manifest = run_check('erc', out / f'{project_name(req, board)}.kicad_sch', rq.VERIFICATION / 'erc', cli=find_kicad_cli())
-        data = json.loads(Path(manifest).read_text(encoding='utf-8'))
-        summary['erc'] = dict(exit_code=code, manifest=str(manifest), finding_count=data.get('finding_count'), status=data.get('status'))
+        from automation.dab_v1 import verify  # the same ERC call and counts as the verify stage (errors and warnings apart)
+        summary['erc'] = verify.stage_erc(req, board)
     (rq.DESIGN / f'schematic_summary_{board}.json').write_text(json.dumps(summary, indent=2, default=str) + '\n', encoding='utf-8')
     return summary
 
