@@ -1,10 +1,11 @@
-# Interface for a design run (draft contract for 0.4.0)
+# Interface for a design run (contract, implemented in 0.4.0)
 
-Status: **draft, not implemented**. This document proposes the command-line contract by which another program
+Status: **agreed by both sides at commit `c09fe8d` and implemented in 0.4.0**; what moved after that commit is listed
+under "Changes since c09fe8d" at the end. This document is the command-line contract by which another program
 (AIPE-Workflows first) gets boards for its own design run: from an installed package, into a directory the caller
-names, without a checkout. It is planned in two releases: 0.4.0 implements this contract on the present import name
-(`automation`), 0.5.0 renames the package to `aipe_pcb`; the commands below are the same in both. Every section says what today's code (v0.3.0) already does and what has to change. Nothing
-here is promised until both sides have agreed and 0.4.0 implements it.
+names, without a checkout. 0.4.0 implements it on the present import name (`automation`); 0.5.0 renames the package
+to `aipe_pcb`, and the commands below stay the same. Paragraphs that start with "State in 0.4.0" say what the code
+does and how it is checked.
 
 The words used for a result are fixed here and in the JSON: `generated_clean`, `generated_not_clean`, `partial`,
 `refused`, `not_executed`, `failed` (section 5). Only `generated_clean` is a pass; a board with open connections, with
@@ -44,11 +45,9 @@ Each board is built from `DIR/requirements/` alone: no board reads another board
 any order or in parallel jobs on separate copies of `DIR`, gives the same boards as `--board all`. Two calls must not
 write into the same `DIR` at the same time (they share `verification/` and `summary.json`).
 
-Today: `new-project` exists with `--from-workflows ENVELOPE.json` and `--selection`; the board request of section 3
-does not, and the commands print human-readable lines on stdout. `build`, `verify` and `summary` do not exist under these names; their work is
-done by `python -m automation.dab_v1.pipeline --board B` (one board per call, stages `schematic, floorplan, copper,
-route, verify`) and `python -m automation.dab_v1.ci_gate --board B`, both from a checkout, with the project directory
-given by the environment variable `AIPE_DAB_PROJECT_DIR` instead of an option.
+State in 0.4.0: all commands of the table exist and print one JSON object. `python -m automation.dab_v1.pipeline` and
+`ci_gate` remain as development tools from a checkout, with the project directory in `AIPE_DAB_PROJECT_DIR`; they are
+not part of this contract. A successful `new-project` answers with `outcome: "written"` and exit code 0.
 
 ## 3. The board request
 
@@ -130,8 +129,9 @@ is created:
   numbers;
 - a request without the required fields, with an unknown `schema`, or naming a side other than `primary`/`secondary`.
 
-Today: the package and malformed-input refusals exist (for `--selection` and `--from-workflows ENVELOPE.json`); the two
-voltage checks, the request format and the reading of the requirements record do not.
+State in 0.4.0: implemented as written, with host tests for every refusal and for "nothing is written". A project
+directory that still holds a `requirements/selection.json` of 0.3.0 is refused with the line that says what to use
+instead; the file is not deleted.
 
 ### Accepted and ignored
 
@@ -219,20 +219,22 @@ The newest ERC and DRC reports are also copied to stable paths, `verification/er
 `totals` (ERC errors, DRC errors, open connections, parity errors, wall time). A JSON Schema file for both ships in the
 package and `describe` names it.
 
-Today: `verification/summary_<board>.json` exists with other field names and holds ERC finding count (not split by
-severity), DRC counts by category and by `category:type:severity`, routing counts with `unresolved`, netlist equality,
-export status and requirement hashes. Missing today: tool versions, the `outcome` field, the `statement` (a `scope`
-sentence exists), per-file hashes in one list (they are in `manufacturing/<board>/export-manifest.json` for exports
-only), total wall time per board (stage times are in `verification/pipeline_<board>.json`), `connections_total`, and
-any set-level summary.
+State in 0.4.0: implemented; the JSON Schemas are `automation/dab_v1/schema/board-summary-1.schema.json` and
+`set-summary-1.schema.json`, next to `board-request-1.schema.json`, and `describe` names the three and their
+directory. The working records of earlier releases stay under `verification/` (`summary_<board>.json`,
+`pipeline_<board>.json`) and are not part of the contract. Fields beyond the example above are listed under "Changes
+since c09fe8d".
 
 ## 5. Telling the outcomes apart
 
-One vocabulary, as the exit code of `build` and `verify` and as `outcome` with a `reason` string in the JSON:
+One vocabulary, as the exit code of `build` and `verify` and as `outcome` with a `reason` string in the JSON. Exit
+code 0 means `written` for `new-project` and `generated_clean` for `build`, `verify` and `summary`: a successful
+`new-project` is not a clean board.
 
 | Outcome | Exit | Meaning | Summary written |
 |---|---|---|---|
-| `generated_clean` | 0 | every stage ran; ERC 0 findings; DRC 0 findings; 0 open connections; parity 0; netlists equal; exports complete. **The only pass.** | yes |
+| `written` | 0 | **`new-project` only**: the requirement set (and the request, if one was given) was written. Says nothing about any board | on stdout only |
+| `generated_clean` | 0 | **`build` and `verify`**: every stage ran; ERC 0 findings; DRC 0 findings; 0 open connections; parity 0; netlists equal; exports complete. **The only pass.** | yes |
 | `failed` | 1 | a stage crashed or exceeded its process timeout, or the records are inconsistent (netlists differ, exports incomplete, a record missing). `failed_stage` names the stage reached. Never reported as verified; no ERC/DRC counts are given for a verification that did not finish | yes when the run got as far as writing one |
 | `refused` | 2 | the request or the requirement set was refused before anything was generated | on stdout only |
 | `not_executed` | 3 | KiCad 10, or its Python with `pcbnew` and numpy, was not found, or KiCad is not major version 10; nothing was generated | on stdout only |
@@ -266,11 +268,10 @@ cannot happen unless the machine changed in between. The change of `doctor --req
 breaking and the changelog names it. `aipe-pcb --version` prints the distribution version, which is also
 `tools.aipe_pcb_agent` in every summary, so a caller can key its reuse on it from outside the environment.
 
-Today: the pipeline exits 1 for both a crashed stage and open connections; `ci_gate` tells them apart (exit 1 for a
-broken run, 0 with a warning for open connections, 1 with `--require-routed`). A partial run is not marked as such.
-KiCad absent is a `FileNotFoundError` traceback from the pipeline. `doctor` exists and reports `can_generate_boards`,
-but counts a missing checkout as missing, does not look for numpy in KiCad's Python, and uses exit code 2 with
-`--require-kicad`; `--version` exists.
+State in 0.4.0: implemented. `doctor` and `build` call one detection function. A schematic whose ERC ran and found
+something does not stop the build: the later stages run and the board ends `generated_not_clean` with `erc_errors` or
+`erc_warnings`. `verify` on a routed board gives a full result, on a board that was only placed `partial`, and with no
+board file `refused`. `--stages` must name stages in their order; all five is a full build.
 
 ## 6. Time, resuming, determinism
 
@@ -339,31 +340,57 @@ DIR/summary_<board>.json  DIR/summary.json
 DIR/.work/                   router checkpoints and scratch files (contract: may be deleted by the caller)
 ```
 
-Today two things are written outside the project directory, under the repository root: router checkpoints
-(`.aipe/dab/checkpoints/`) and a scratch copper record (`.aipe/dab/copper_<board>.json`). The per-board summaries are
-under `verification/`, not at the top.
+State in 0.4.0: nothing is written outside `DIR`; a CI job builds a board from the installed wheel in an empty
+directory with the checkout deleted and checks that the directory stays empty and that nothing appears next to the
+installed package.
 
-## 8. What today's code cannot honour, and what it takes
+## 8. What 0.3.0 could not honour, and what 0.4.0 did about it
 
-1. **No checkout.** The placement, routing and two verification steps run under KiCad's own Python, started with the
-   repository root as working directory so that `import automation` resolves. From a wheel in a virtual environment
-   that interpreter does not see the package. Needed: pass the package location to the child interpreter
-   (`PYTHONPATH`), stop using the repository root as working directory, and call the helper scripts as modules. The
-   requirement template already ships in the wheel.
-2. **Writes outside the project directory.** The two `.aipe` paths of section 7 move to `DIR/.work/`.
-3. **Commands and exit codes.** `build`, `verify`, `summary` and the outcome table of section 5 are new; today's
-   pipeline cannot distinguish `failed` from `open_connections` by exit code, and reports a missing KiCad as a traceback.
-4. **Summary content.** Tool versions, outcome, statement, file list, totals and the set summary are new; ERC counts
-   by severity need the report parsed (the DRC side already is).
-5. **CI on the caller's side.** A routed board takes 37 to 49 minutes on a GitHub runner, so it belongs in a
-   scheduled or dispatched workflow with one board per job; the 3-minute short build (`--stages
-   schematic,floorplan`) fits a per-pull-request job and shows that the run's devices are on the board, without ERC of a
-   routed board or any DRC.
-6. **Board request, voltage checks, `selection_applied`, the `partial` outcome, resume records.** All new.
-7. **The control board's machine dependence.** Made visible by `routing.stopped_by` at the least; removed if the
-   work budget of section 6 can replace the time box in 0.4.0. `doctor` does not yet check numpy in KiCad's Python.
+1. **No checkout.** Done: KiCad's interpreter gets the package location explicitly (appended to its module path, so
+   its own numpy wins), the helper scripts run as modules, the working directory of child processes is `DIR/.work/`.
+2. **Writes outside the project directory.** Done: router checkpoints and scratch files are under `DIR/.work/`.
+3. **Commands and exit codes.** Done (sections 2 and 5).
+4. **Summary content.** Done (section 4).
+5. **CI on the caller's side.** Unchanged advice: a routed board takes 25 to 50 minutes on a GitHub runner, so it
+   belongs in a scheduled or dispatched workflow with one board per job; the 3-minute short build (`--stages
+   schematic,floorplan`, outcome `partial`) fits a per-pull-request job and shows that the run's devices are on the
+   board, without ERC of a routed board or any DRC.
+6. **Board request, voltage checks, `selection_applied`, the `partial` outcome, resume records.** Done.
+7. **The control board's machine dependence.** Visible as `routing.stopped_by: "wall_time_limit"` with the work done
+   in `routing.expansions`; see section 6 for whether the work budget replaced the time box.
 
 Moved to 0.5.0: the import name becomes `aipe_pcb`, with `automation` kept as a compatibility package for two releases.
 The commands of this contract do not depend on the import name.
 
 Not in this contract: finishing the routing, any layout-quality claim, boards for other topologies or packages.
+
+## Changes since c09fe8d
+
+Announced to the consumer before they were made; nothing was removed or renamed.
+
+1. **`new-project` success** has `outcome: "written"`, exit code 0 (the vocabulary had no word for it). Its JSON
+   carries `request.sha256` and `rule_set: {id, requirement_sha256}` with the keys and values of a summary.
+2. **ERC findings do not stop a build.** The board is routed and verified and ends `generated_not_clean` with
+   `erc_errors` / `erc_warnings`; before, those reasons could not be reported.
+3. **`verify`**: full result on a routed board, `partial` on a board that was only placed, `refused` without a board file.
+4. **`--board all`**: stdout is a set object (`schema: "aipe.pcb-agent/set-summary/1"`: `outcome`,
+   `outcome_exit_code`, `reason`, `boards`, `summary`, and `failed_stage` when a board failed) for the boards of the
+   call. `DIR/summary.json` covers every board that has a summary and lists `boards_without_summary`.
+5. **`--work-budget`** is not available in this version: a call that passes it is refused (exit 2) with that reason.
+   `--time-budget` must be positive.
+6. **Resume records.** A stage's record holds the hashes of every requirement file and of the request, the `tools`
+   block and, for routing only, the budget, besides its input and output files. Routing rewrites the board file in
+   place, so an earlier stage is reused while its outputs are in the state a recorded later stage left them; a board
+   file changed by anything else sends the build back to placement.
+7. **Added fields**: `tools.host_python` (`tools.python` is the version of KiCad's interpreter, under which placement
+   and routing run); `bridge_devices.maker`, `.vds_rating_V`, `.dc_bus_V`, `.requirement_bus_V`; `bridge_devices` is
+   `null` for the control board, whose `selection_applied` is `false`; `stages_requested`; `failed_stage` in a board
+   summary; `erc.by_type`, `erc.latest`, `drc.latest`, `drc.unconnected_items`; `routing.note`;
+   `exports.artifacts`, `.manifest`, `.manifest_sha256`; `project_dir` on stdout only.
+8. **`request.fields_used` and `fields_ignored` are dotted leaf paths** (`"source.kind"`,
+   `"switches.primary.vds_rating_V"`, `"informative.currents"`), not the group names of the example in section 4. In
+   a power board's summary the other side's fields (`"switches.secondary.mpn"` in the primary board's) are under
+   `fields_ignored`; in the control board's summary every field is.
+9. **A leftover `requirements/selection.json`** makes `new-project` and `build` refuse with the line that says what to
+   use instead; the file is never deleted.
+10. **Schemas** for the two summaries ship in the package next to the request schema.
