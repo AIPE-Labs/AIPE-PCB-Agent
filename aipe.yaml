@@ -22,7 +22,7 @@ dependencies:
   - {id: aipe.core, version: 0.1.x, optional: true}
 compatibility: {core: 0.1.x, engineering_state: 0.1.x, integration: mapped}
 quickstart:
-  install: 'python -m pip install "aipe-pcb-agent @ git+https://github.com/AIPE-Labs/AIPE-PCB-Agent@v0.3.0"'
+  install: 'python -m pip install "aipe-pcb-agent @ git+https://github.com/AIPE-Labs/AIPE-PCB-Agent@v0.4.0"'
   requires:
     - python>=3.10
     - git (the package is installed from its release tag, not from PyPI)
@@ -33,12 +33,12 @@ quickstart:
   # first_command prints the commands and, for each, whether it needs a checkout or KiCad, with inputs, outputs and exit codes, as JSON.
   first_command: aipe-pcb describe
   entry_points:
-    - {kind: documentation, url: 'https://github.com/AIPE-Labs/AIPE-PCB-Agent/blob/v0.3.0/docs/agent-interface.md'}
+    - {kind: documentation, url: 'https://github.com/AIPE-Labs/AIPE-PCB-Agent/blob/v0.4.0/docs/agent-interface.md'}
 tasks:
   - task: Generate the three boards of a 10 kW dual-active-bridge converter as KiCad 10 projects from requirement files
     capability: requirement-driven-pcb-generation
     next: [aipe.workflows]
-  - task: Make the generated boards carry the MOSFETs chosen by a design run instead of the example's devices
+  - task: Make the generated boards carry the MOSFETs chosen by a design run, refused when a rating is below the bus voltage
     capability: requirement-driven-pcb-generation
     next: [aipe.workflows]
   - task: Run KiCad ERC and DRC on a generated board and get the finding counts with hashed reports
@@ -73,6 +73,8 @@ validation:
   evidence:
     - tests/test_dab_v1.py
     - tests/test_grid_router.py
+    - tests/test_board_request.py
+    - tests/test_contract.py
     - tests/test_project_schematic.py
     - tests/test_project_footprints.py
     - tests/test_check_sic_layout.py
@@ -82,7 +84,7 @@ validation:
     - 'Tested means: the unit tests (pytest), run in CI both without KiCad and on a runner with KiCad 10 where no KiCad-dependent test may skip, plus the DAB boards regenerated from their requirement files in CI with native kicad-cli ERC/DRC; nothing has been fabricated, energised or measured.'
     - 'Zero native ERC/DRC findings are statements about the generated files under the recorded rule set; they establish neither electrical safety nor insulation compliance nor manufacturability. Insulation-coordination values are IEC 60664-1 reference inputs labelled to-be-reviewed.'
     - 'Routing is a deterministic grid-router proposal; incomplete routings are reported as unresolved connections and remain visible in the DRC reports (see docs/dab-10kw/review-report.md for the DAB-V1 status).'
-    - 'The wheel installs one top-level Python package named automation; the name is generic, so install it into an environment of its own. Only self-test, describe, doctor and new-project work from the installed wheel; the board generators, the knowledge base and the tests need a clone of the repository.'
+    - 'The wheel installs one top-level Python package named automation; the name is generic, so install it into an environment of its own. From the installed wheel: self-test, describe, doctor, new-project and summary without KiCad; build and verify with KiCad 10 on the machine. The knowledge base and the tests need a clone of the repository.'
     - 'Several pin tables and the controlCARD contact map of the DAB-V1 example are transcribed assumptions recorded in automation/dab_v1/parts.py and examples/dab-10kw/requirements/interfaces.yaml.'
 documentation:
   - README.md

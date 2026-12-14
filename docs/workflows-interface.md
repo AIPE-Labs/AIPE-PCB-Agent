@@ -250,7 +250,8 @@ warnings. If one is ever agreed, it will be a versioned file in the package that
 The router's own budget is not a failure: a router that stops at its budget still pours, fills and saves the board,
 which is then verified and comes out as `generated_not_clean` with `open_connections`, and `routing.stopped_by` says
 what stopped it (`completed`, `work_budget` or `wall_time_limit`). A process that has to be killed is `failed`.
-The budget is an input: `--time-budget S` (seconds of routing; default 2700) and, when the work budget of section 6
+The budget is an input: `--time-budget S` (seconds of routing; default per board: 6000 for the power boards, 2700
+for the control board, see "Changes since c09fe8d") and, when the work budget of section 6
 exists, `--work-budget N` (expanded search nodes). `build` writes the budget it will use to stderr before it starts and
 echoes it exactly in `routing.budget`; a changed default in a new release is named in the changelog. The caller's own
 timeout has to be larger than the time budget plus the time of verification and exports (about 15 minutes on a GitHub
@@ -394,3 +395,13 @@ Announced to the consumer before they were made; nothing was removed or renamed.
 9. **A leftover `requirements/selection.json`** makes `new-project` and `build` refuse with the line that says what to
    use instead; the file is never deleted.
 10. **Schemas** for the two summaries ship in the package next to the request schema.
+11. **Default time limit per board** instead of 2700 s for all: `primary-power` 6000 s, `secondary-power` 6000 s,
+    `control` 2700 s (`describe` gives them as `default_time_budget_s`; `build` prints the one it uses on stderr
+    before routing and echoes it in `routing.budget`). Reason, measured: the power boards route the same copper in
+    1336 to 2278 s on GitHub runners of one kind, so 2700 s let a slow machine cut the routing and change the result.
+    Their router finishes on its own; the limit is a safety net and `routing.stopped_by: "completed"` is the proof.
+    The control board's router does not finish inside its limit; its counts are machine-dependent and its summary
+    says `wall_time_limit`. **For the caller's timeout:** routing of a power board took up to 38 minutes on a runner
+    and may take the full 100 minutes on a much slower machine; a control board takes 45 minutes of routing by
+    construction. Add about 15 minutes for the other stages: 60 minutes per board covers the control board and the
+    power boards as measured, 115 minutes covers the power boards' safety net.

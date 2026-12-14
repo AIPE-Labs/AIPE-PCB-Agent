@@ -1,8 +1,70 @@
 # Changelog
 
-## Unreleased
+## 0.4.0 - 2026-12-14
 
-Maintenance on `main`; no version change, so nothing is released by merging it.
+Boards for a design run, from the installed package: another program (AIPE-Workflows first) hands over a board
+request, calls `aipe-pcb build` in a directory of its own and reads one JSON summary. The contract is
+[docs/workflows-interface.md](docs/workflows-interface.md). The three example boards are unchanged and still end as
+`generated_not_clean`: connections stay open.
+
+### Breaking changes
+- **`requirements/selection.json` (schema 1) and `new-project --selection` are removed.** A selection without voltage
+  ratings is what the new voltage check exists to prevent. *Use this instead:* a board request, schema
+  `aipe.pcb-agent/board-request/1` (bridge devices with `vds_rating_V` and the run's nominal `dc_bus_V`), passed as
+  `aipe-pcb new-project --project-dir DIR --request REQUEST.json`. A directory that still holds a `selection.json` is
+  refused with this advice; the file is not deleted. `python -m automation.dab_v1.selection` is gone with it.
+- **`new-project --from-workflows` takes the directory of an AIPE-Workflows run, not the path of one envelope file.**
+  The nominal bus voltages come from the run's requirements record, which the single file did not hold. *Use this
+  instead:* `--from-workflows RUN_DIR` (it reads `tasks/semiconductor-screening/envelope.json` and
+  `tasks/requirements/envelope.json`), or write a board request and pass it with `--request`.
+- **`aipe-pcb doctor --require-kicad` exits 3 instead of 2** when a board cannot be built, the same code as the
+  `not_executed` outcome of `build`. *Use this instead:* test for 3; exit code 2 now always means `refused`.
+- Stdout of `new-project` is one JSON object with `outcome` and `reason` (`written`, exit 0, or `refused`, exit 2)
+  instead of human-readable lines; the readable line is on stderr.
+
+### Added
+- `aipe-pcb build --project-dir DIR --board BOARD|all [--time-budget S] [--stages ...] [--resume]`, `aipe-pcb verify`
+  and `aipe-pcb summary`. Stdout is exactly one JSON object; the exit code is the outcome: `generated_clean` 0 (the
+  only pass: no ERC or DRC finding of any severity, nothing open, netlists equal, exports complete), `failed` 1,
+  `refused` 2, `not_executed` 3, `generated_not_clean` 4 with `not_clean_reasons`, `partial` 5.
+- Summaries `DIR/summary_<board>.json` and `DIR/summary.json`: outcome, tool versions, hashes of the requirement
+  files, the design rules and the request, which request fields were used and which ignored, ERC and DRC counts by
+  severity, routing counts, per-file hashes, wall times. JSON Schemas for the request and both summaries ship in the
+  package (`automation/dab_v1/schema/`); `describe` names them.
+- The board request is refused, before anything is written, for a package other than a discrete TO-247-4, for a
+  `vds_rating_V` below the bus voltage of the requirement file, for a `dc_bus_V` above it, and when malformed. No
+  derating margin is checked, and every summary says so.
+- The board build runs from the installed wheel without a clone: nothing is read from or written to the repository
+  root; scratch files and router checkpoints are under `DIR/.work/`. CI builds a board from the wheel in an empty
+  directory with the checkout deleted.
+- The router reports the work it did (`routing.expansions`: nodes expanded by its searches, independent of machine
+  speed) and what stopped it (`routing.stopped_by`: `completed` or `wall_time_limit`).
+- `build --resume` skips the stages whose hash records under `DIR/.work/<board>/` still describe the files on disk.
+- The newest ERC and DRC reports are also at `verification/erc|drc/latest/<board>/`.
+- `doctor` checks KiCad's own Python for `pcbnew` and numpy, no longer asks for a clone, and prints the `tools` block
+  of a summary; `doctor` and `build` use one detection.
+
+### Changed
+- **Default router time limit per board** (it was 2700 s for every board, as the `--time-budget` of the pipeline):
+  6000 s for the two power boards, 2700 s for the control board. Measured reason: the power boards route the same
+  copper in 1336 to 2278 s on GitHub runners of one kind, so 2700 s was close enough for a slow machine to cut the
+  routing and change the result. Their router finishes on its own; the limit is now only a safety net, and CI fails
+  when a power board is not `stopped_by: completed` or differs from the recorded counts (2501 tracks / 436 vias /
+  26 open; 2598 / 449 / 23). The control board's router does not finish inside its limit: its counts depend on the
+  machine (3089 and 2827 tracks on two runs the same day) and its summary says `stopped_by: wall_time_limit`. A
+  caller's own timeout must exceed the limit plus about 15 minutes of verification and exports.
+- A schematic with ERC findings no longer stops the build: the board is routed and verified and ends
+  `generated_not_clean` with `erc_errors` or `erc_warnings`.
+- A control-board build that writes no records (candidate trials, the placement test) exports its netlist next to its
+  own board instead of into the tracked `design/netlist_control.xml`; the KiCad test job fails when the suite changes
+  a tracked file.
+- The KiCad install script retries the PPA step.
+- `aipe.yaml`: `type` is `tool` instead of `agent`. The repository is a set of deterministic generators with a command
+  line; no part of it acts on its own.
+
+### Not in this release
+- A work budget (`--work-budget`, expansions instead of seconds) that would make the control board reproducible on
+  any machine: the option is refused. The import name stays `automation`; the rename to `aipe_pcb` is planned for 0.5.0.
 
 ### Fixed
 - `python -m automation.sic_v3.verify_package` and `review_package` no longer fail at their first file read when the V3
@@ -13,15 +75,10 @@ Maintenance on `main`; no version change, so nothing is released by merging it.
   from those examples with a stored manifest, `examples/kept-buck-files.sha256.json` (341 files with size and
   SHA-256). Between 0.2.1 and this change the check could not pass, for a reason unrelated to the designs.
 
-### Added
+### Added (maintenance)
 - `python -m automation.verification.kept_examples`: compares the kept files with the manifest (exit 0 unchanged,
   1 changed); `--write` rewrites the manifest after a deliberate change. A test in the normal suite fails when a kept
   file is changed, added or removed without the manifest.
-
-### Changed
-- `aipe.yaml`: `type` is `tool` instead of `agent`. The repository is a set of deterministic generators with a command
-  line; no part of it acts on its own. The Registry reads manifests at release tags, so its index shows the new type
-  from the next release.
 
 ## 0.3.0 - 2026-12-13
 

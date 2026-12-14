@@ -6,7 +6,7 @@ run from the repository root. `<board>` is `primary-power`, `secondary-power` or
 ## Start here
 
 ```text
-python -m pip install "aipe-pcb-agent @ git+https://github.com/AIPE-Labs/AIPE-PCB-Agent@v0.3.0"
+python -m pip install "aipe-pcb-agent @ git+https://github.com/AIPE-Labs/AIPE-PCB-Agent@v0.4.0"
 aipe-pcb describe
 ```
 
