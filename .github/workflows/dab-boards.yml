@@ -45,9 +45,9 @@ jobs:
       - name: aipe-pcb build (generate, route, verify, summaries)
         run: |
           set -uo pipefail
+          code=0   # the shell runs with -e: an outcome other than 0 must reach the check below, not end the step
           python3 -m automation.cli build --project-dir examples/dab-10kw --board ${{ matrix.board }} \
-            --time-budget ${{ github.event.inputs.time_budget || '2700' }} > "$RUNNER_TEMP/build.json"
-          code=$?
+            --time-budget ${{ github.event.inputs.time_budget || '2700' }} > "$RUNNER_TEMP/build.json" || code=$?
           echo "build exit code $code"
           python3 - "$RUNNER_TEMP/build.json" "$code" ${{ matrix.board }} <<'PY'
           import json, pathlib, subprocess, sys
@@ -78,9 +78,9 @@ jobs:
       - name: build --resume reuses every stage when nothing changed
         run: |
           set -uo pipefail
+          code=0   # the shell runs with -e: an outcome other than 0 must reach the check below, not end the step
           python3 -m automation.cli build --project-dir examples/dab-10kw --board ${{ matrix.board }} --resume \
-            --time-budget ${{ github.event.inputs.time_budget || '2700' }} > "$RUNNER_TEMP/resume.json" 2> "$RUNNER_TEMP/resume.log"
-          code=$?
+            --time-budget ${{ github.event.inputs.time_budget || '2700' }} > "$RUNNER_TEMP/resume.json" 2> "$RUNNER_TEMP/resume.log" || code=$?
           grep -c "reused" "$RUNNER_TEMP/resume.log"
           python3 - "$RUNNER_TEMP/build.json" "$RUNNER_TEMP/resume.json" "$code" <<'PY'
           import json, pathlib, sys
@@ -116,8 +116,8 @@ jobs:
       - name: Generate the schematic, run ERC and place the board outside the repository tree
         run: |
           set -uo pipefail
-          python3 -m automation.cli build --project-dir "$AIPE_DAB_PROJECT_DIR" --board primary-power --stages schematic,floorplan > "$RUNNER_TEMP/partial.json"
-          code=$?
+          code=0   # the shell runs with -e: an outcome other than 0 must reach the check below, not end the step
+          python3 -m automation.cli build --project-dir "$AIPE_DAB_PROJECT_DIR" --board primary-power --stages schematic,floorplan > "$RUNNER_TEMP/partial.json" || code=$?
           python3 - "$RUNNER_TEMP/partial.json" "$code" <<'PY'
           import json, pathlib, sys
           s = json.loads(pathlib.Path(sys.argv[1]).read_text())
