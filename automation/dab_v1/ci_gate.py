@@ -45,6 +45,7 @@ def evaluate(board: str, require_routed: bool = False) -> tuple[list[str], list[
               f"| Schematic parity | {(drc.get('finding_counts') or {}).get('schematic_parity')} |",
               f"| Open connections | {open_items} |",
               f"| Router | {routing.get('tracks')} tracks, {routing.get('vias')} vias, {routing.get('zones')} pours, {routing.get('seconds')} s |",
+              f"| Router work | {routing.get('expansions')} expansions, stopped by `{routing.get('stopped_by')}`, time box {routing.get('time_budget_s')} s |",
               f"| Model = schematic = board netlist | {(s.get('netlist') or {}).get('passed')} |",
               f"| Pours are single islands | {(s.get('copper_islands') or {}).get('passed')} |",
               f"| Exports | {(s.get('export') or {}).get('status')}, {(s.get('export') or {}).get('artifacts')} artifacts |", '']

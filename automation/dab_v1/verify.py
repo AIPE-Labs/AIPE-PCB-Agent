@@ -269,7 +269,9 @@ def run(req, board: str, stages: list, fresh_export: bool = True) -> dict:
     if routing_report.exists():
         rep = read(routing_report)
         summary['routing'] = dict(tracks=rep.get('tracks'), vias=rep.get('vias'), zones=rep.get('zones'), unresolved=len(rep.get('unresolved', [])),
-                                  seconds=rep.get('wall_seconds'), file=rq.rel(routing_report), sha256=sha(routing_report))
+                                  seconds=rep.get('wall_seconds'), file=rq.rel(routing_report), sha256=sha(routing_report),
+                                  expansions=(rep.get('work') or {}).get('expansions'), stopped_by=(rep.get('work') or {}).get('stopped_by'),
+                                  time_budget_s=(rep.get('time_budget') or {}).get('seconds'))
     summary['scope'] = ('CAD evidence only: native ERC/DRC under the recorded rule set, export hashes, pad/net equality and geometric layout metrics. '
                         'No electrical, thermal, EMI, insulation or manufacturability qualification is established by these checks.')
     summary_path.parent.mkdir(parents=True, exist_ok=True)
