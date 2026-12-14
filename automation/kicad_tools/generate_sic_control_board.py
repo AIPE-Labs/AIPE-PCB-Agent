@@ -2600,8 +2600,12 @@ def build_control(candidate_json, output_pcb, *, route: bool = True, drc: bool =
     parts = load_parts()
     mapping = json.loads(MAPPING_JSON.read_text(encoding='utf-8'))['paths']
     cli = cli or find_kicad_cli()
-    pin_nets = export_netlist(KICAD_DIR / f'{NAME}.kicad_sch', DESIGN_DIR / 'netlist_control.xml', cli)
     output_pcb = Path(output_pcb)
+    # a build that must not write records (candidate trials, tests) keeps its netlist export next to its own board,
+    # so the tracked design/netlist_control.xml changes only when a real build asks for its outputs
+    netlist_xml = DESIGN_DIR / 'netlist_control.xml' if write_outputs else output_pcb.parent / 'netlist_control.xml'
+    netlist_xml.parent.mkdir(parents=True, exist_ok=True)
+    pin_nets = export_netlist(KICAD_DIR / f'{NAME}.kicad_sch', netlist_xml, cli)
     builder = Builder(candidate, parts, mapping, pin_nets)
     placements = builder.place_all()
     builder.add_outline()
