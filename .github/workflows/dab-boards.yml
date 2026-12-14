@@ -62,6 +62,12 @@ jobs:
           assert payload["routing"]["connections_total"] > payload["routing"]["connections_open"] >= 0
           assert (payload["outcome"] == "generated_clean") == (not payload["not_clean_reasons"])
           root = pathlib.Path("examples/dab-10kw")
+          # the router's own record of its work, for calibrating a work budget (the artifact holds the whole report)
+          report = json.loads((root / "pcb" / f"routing_report_{board}.json").read_text())
+          print("router work:", json.dumps(report["work"]))
+          print("router time box:", json.dumps(report["time_budget"]))
+          print("router trials:", json.dumps([{k: t.get(k) for k in ("trial", "order", "unresolved", "expansions_after", "seconds_after")} for t in report["signal_order_trials"]]))
+          print("router rip-up rounds:", len(report["ripup_rounds"]), "retried:", report["retried"], "unresolved:", len(report["unresolved"]))
           stored = json.loads((root / f"summary_{board}.json").read_text())
           assert {k: v for k, v in stored.items()} == {k: v for k, v in payload.items() if k != "project_dir"}
           assert json.loads((root / "summary.json").read_text())["boards"][board]["outcome"] == payload["outcome"]

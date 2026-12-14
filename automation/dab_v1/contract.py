@@ -51,7 +51,11 @@ def dist_version() -> str:
     try:
         return importlib.metadata.version('aipe-pcb-agent')
     except importlib.metadata.PackageNotFoundError:
-        return 'unknown (not installed)'
+        # a checkout that was never installed: the version of its pyproject.toml, marked as such
+        import re
+        project = Path(__file__).resolve().parents[2] / 'pyproject.toml'
+        found = re.search(r'^version\s*=\s*"([^"]+)"', project.read_text(encoding='utf-8'), re.M) if project.is_file() else None
+        return f'{found.group(1)}+checkout' if found else 'unknown (not installed)'
 
 
 def detect() -> dict:
