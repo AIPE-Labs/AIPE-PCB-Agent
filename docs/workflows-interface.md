@@ -13,15 +13,18 @@ any ERC or DRC finding, or built only in part never looks like one.
 
 ## 1. What the caller needs installed
 
-| Need | For | Today (0.3.0) |
+| Need | For | State in 0.4.1 |
 |---|---|---|
-| the wheel (`pip install "aipe-pcb-agent @ git+...@v0.4.0"`) | every command | works for `self-test`, `describe`, `doctor`, `new-project` only |
-| KiCad 10 with `kicad-cli` and its Python with `pcbnew` | `build`, `verify` | needed; found through `AIPE_KICAD_CLI`, `PATH` or the usual install folders |
-| numpy in KiCad's Python | placement and routing | present in the Ubuntu packages CI uses; not checked by `doctor` today |
-| a checkout | nothing in this contract | **needed today** for `build` and `verify`, see section 8 |
+| the wheel (`pip install "aipe-pcb-agent @ git+...@v0.4.1"`), which brings numpy and Shapely 2 | every command; Shapely for the copper stage of `build` | `doctor` imports both and lists a missing one |
+| KiCad 10 with `kicad-cli` and its Python with `pcbnew` | `build`, `verify` | found through `AIPE_KICAD_CLI`, `PATH` or the usual install folders |
+| numpy in KiCad's Python | placement and routing | present in the Ubuntu packages (`automation/setup/install_kicad_ubuntu.sh`); `doctor` probes it there |
+| a checkout | nothing in this contract | not needed |
+
+These lines are tested as written: CI makes a virtual environment with nothing but the wheel, installs KiCad with the
+script above, deletes the checkout and builds one board through every stage.
 
 `knowledge/` is not read by the board generators (checked: no module on the DAB path refers to it) and is not part of
-this contract. What the generators read: the ten requirement YAML files, the optional `selection.json`, KiCad's own
+this contract. What the generators read: the ten requirement YAML files, the optional `board-request.json`, KiCad's own
 symbol and footprint libraries from the KiCad installation, and the package's Python code.
 
 ## 2. Commands
@@ -233,6 +236,7 @@ code 0 means `written` for `new-project` and `generated_clean` for `build`, `ver
 
 | Outcome | Exit | Meaning | Summary written |
 |---|---|---|---|
+| `ready` | 0 | **`doctor` only**: a full board build can run here; otherwise `doctor` says `not_executed` (exit 3 with `--require-kicad`, 0 without) | on stdout only |
 | `written` | 0 | **`new-project` only**: the requirement set (and the request, if one was given) was written. Says nothing about any board | on stdout only |
 | `generated_clean` | 0 | **`build` and `verify`**: every stage ran; ERC 0 findings; DRC 0 findings; 0 open connections; parity 0; netlists equal; exports complete. **The only pass.** | yes |
 | `failed` | 1 | a stage crashed or exceeded its process timeout, or the records are inconsistent (netlists differ, exports incomplete, a record missing). `failed_stage` names the stage reached. Never reported as verified; no ERC/DRC counts are given for a verification that did not finish | yes when the run got as far as writing one |
@@ -261,8 +265,8 @@ For `--board all` the exit code is that of the worst board in the order failed >
 generated_clean (with `--stages` every board is partial); each board's own outcome is in `summary.json`. Today's three boards would report
 `generated_not_clean` with `open_connections` and `drc_warnings`.
 
-Knowing before running: `aipe-pcb doctor` prints JSON with `can_generate_boards`, `missing_for_board_generation`
-(KiCad 10, `pcbnew`, numpy in KiCad's Python) and the same `tools` block as a summary, so a caller can compute its
+Knowing before running: `aipe-pcb doctor` prints JSON with `outcome`, `reason`, `can_generate_boards`, `missing_for_board_generation`
+(KiCad 10, `pcbnew` and numpy in KiCad's Python, numpy and Shapely in the Python that runs `aipe-pcb`) and the same `tools` block as a summary, so a caller can compute its
 input hash before a build; with `--require-kicad` it exits 3 when a build would be `not_executed`, 0 otherwise.
 `doctor` and `build` use the same detection function, so a passed pre-check followed by `not_executed` from `build`
 cannot happen unless the machine changed in between. The change of `doctor --require-kicad` from exit code 2 to 3 is
@@ -411,3 +415,9 @@ Announced to the consumer before they were made; nothing was removed or renamed.
     and may take the full 100 minutes on a much slower machine; a control board takes 45 minutes of routing by
     construction. Add about 15 minutes for the other stages: 60 minutes per board covers the control board and the
     power boards as measured, 115 minutes covers the power boards' safety net.
+12. **0.4.1.** Shapely 2 is a dependency of the wheel (the copper stage needs it in the interpreter that runs
+    `aipe-pcb`; with 0.4.0 the documented install line ended in `failed` at that stage). The detection shared by
+    `doctor`, `build` and `verify` imports numpy and Shapely in that interpreter: when one is missing the answer is
+    `not_executed`, exit 3, before any board is touched. `doctor` prints `outcome` (`ready` or `not_executed`) and
+    `reason`; its exit code without `--require-kicad` stays 0. Added: `tools.host_numpy`, `tools.host_shapely`,
+    and `host_packages` in the output of `doctor`.

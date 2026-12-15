@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import contextlib
 import hashlib
+import importlib
 import importlib.metadata
 import json
 import os
@@ -62,6 +63,20 @@ def dist_version() -> str:
         return f'{found.group(1)}+checkout' if found else 'unknown (not installed)'
 
 
+# Packages the stages of a full build import in the interpreter that runs aipe-pcb (schematic, pour merging, checks,
+# exports); placement and routing run under KiCad's own interpreter and are probed there.  Both are dependencies of the wheel.
+HOST_PACKAGES = ('numpy', 'shapely')
+
+
+def host_package_version(name: str):
+    """Version of a package this interpreter can import, or None. Imported for real: a broken install counts as missing."""
+    try:
+        module = importlib.import_module(name)
+    except Exception:
+        return None
+    return str(getattr(module, '__version__', 'unknown'))
+
+
 def detect() -> dict:
     """What a board build needs, found or not. ``doctor`` and ``build`` both use this, so they cannot disagree."""
     from automation.setup.detect_kicad import find_kicad_cli
@@ -89,13 +104,15 @@ def detect() -> dict:
                     kicad[key] = probe.stdout.strip() if probe.returncode == 0 else None
                 except (OSError, subprocess.SubprocessError):
                     kicad[key] = None
+    host = {name: host_package_version(name) for name in HOST_PACKAGES}
     missing = [text for text, absent in (
         ('KiCad 10 with kicad-cli', not kicad['is_version_10']),
         ("pcbnew in KiCad's Python (next to kicad-cli)", bool(cli) and not kicad['pcbnew']),
-        ("numpy in KiCad's Python", bool(cli) and not kicad['numpy'])) if absent]
-    return dict(kicad=kicad, can_generate_boards=not missing, missing_for_board_generation=missing,
+        ("numpy in KiCad's Python", bool(cli) and not kicad['numpy']),
+        *((f'{name} in the Python that runs aipe-pcb ({sys.executable})', version is None) for name, version in host.items())) if absent]
+    return dict(kicad=kicad, host_packages=host, can_generate_boards=not missing, missing_for_board_generation=missing,
                 tools=dict(aipe_pcb_agent=dist_version(), kicad=kicad['version'], python=kicad['python_version'], pcbnew=kicad['pcbnew'],
-                           numpy=kicad['numpy'], host_python=platform.python_version()))
+                           numpy=kicad['numpy'], host_python=platform.python_version(), host_numpy=host['numpy'], host_shapely=host['shapely']))
 
 
 # ----- records of finished stages (build --resume) ----------------------------------------------------------------

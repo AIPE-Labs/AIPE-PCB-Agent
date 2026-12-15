@@ -53,7 +53,8 @@ def describe() -> dict:
         documentation=DOCS.format(version=version()),
         commands=[
             dict(command='aipe-pcb describe', purpose='this description as JSON', needs=need(False, False), exit_codes={'0': 'always'}),
-            dict(command='aipe-pcb doctor [--require-kicad]', purpose='report Python, KiCad 10 with its pcbnew and numpy, optional packages and the "tools" block of a summary',
+            dict(command='aipe-pcb doctor [--require-kicad]', purpose='report whether a full board build can run here ("outcome": ready or not_executed, with "reason"): KiCad 10 with its '
+                 'pcbnew and numpy, numpy and Shapely in this Python, and the "tools" block of a summary',
                  needs=need(False, False), exit_codes={'0': 'report written; read "can_generate_boards" and "missing_for_board_generation"',
                                                        '3': 'with --require-kicad when a build would be not_executed'}),
             dict(command='aipe-pcb self-test', purpose='check the pure-Python parts against stored values; states what a pass does not show',
@@ -124,7 +125,7 @@ def doctor() -> dict:
     modules = {name: importlib.util.find_spec(name) is not None for name in ('numpy', 'yaml', 'shapely', 'scipy')}
     return dict(version=version(), python=platform.python_version(), platform=platform.platform(),
                 packages=modules, kicad=found['kicad'], checkout=str(root) if root else None,
-                can_self_test=modules['numpy'], can_generate_boards=found['can_generate_boards'],
+                host_packages=found['host_packages'], can_self_test=modules['numpy'], can_generate_boards=found['can_generate_boards'],
                 missing_for_board_generation=found['missing_for_board_generation'], tools=found['tools'])
 
 
@@ -242,6 +243,11 @@ def main(argv=None) -> int:
         return 0
     if args.command == 'doctor':
         report = doctor()
+        ready = report['can_generate_boards']
+        # the same two keys as every other command; without --require-kicad the exit code stays 0, the answer is in "outcome"
+        report = dict(outcome='ready' if ready else 'not_executed',
+                      reason='a full board build can run here' if ready else
+                             'a board build would not be executed; missing: ' + '; '.join(report['missing_for_board_generation']), **report)
         print(json.dumps(report, indent=2))
         return 3 if args.require_kicad and not report['can_generate_boards'] else 0
     if args.command == 'self-test':

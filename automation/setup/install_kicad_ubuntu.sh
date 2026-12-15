@@ -17,8 +17,12 @@ done
 # The Ubuntu mirrors occasionally refuse single package downloads ("Connection failed"); retry the whole step.
 PACKAGES="kicad kicad-symbols kicad-footprints libngspice0 python3-numpy python3-yaml python3-shapely python3-scipy python3-pytest"
 for attempt in 1 2 3 4; do
-    if $SUDO apt-get -o Acquire::Retries=5 update -qq \
-        && $SUDO apt-get -o Acquire::Retries=5 install -y --no-install-recommends $PACKAGES; then
+    # The index refresh also contacts every other repository configured on the machine; one of those being down
+    # (seen: a vendor repository answering 403 on a CI runner) must not stop this script. What decides is the install:
+    # it fails if the KiCad or Ubuntu indexes were not refreshed.
+    $SUDO apt-get -o Acquire::Retries=5 update -qq \
+        || echo "apt-get update reported errors (possibly a repository unrelated to KiCad); the install decides" >&2
+    if $SUDO apt-get -o Acquire::Retries=5 install -y --no-install-recommends $PACKAGES; then
         break
     fi
     [ "$attempt" -lt 4 ] || { echo "KiCad installation failed after $attempt attempts" >&2; exit 1; }

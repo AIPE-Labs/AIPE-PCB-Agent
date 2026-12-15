@@ -4,13 +4,15 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "aipe-pcb-agent"
-version = "0.4.0"
+version = "0.4.1"
 description = "Reproducible KiCad 10 automation for power-electronics PCBs: requirement-driven schematic, placement, grid routing, native ERC/DRC and export manifests"
 readme = "README.md"
 requires-python = ">=3.10"
 authors = [{ name = "Fulong Li" }]
 license = { text = "MIT" }
-dependencies = ["numpy>=1.24"]
+# Shapely is required: the copper stage of a board build merges the pour rectangles with it in this interpreter
+# (0.4.0 had it as an extra, so the documented install line could not build a routed board).
+dependencies = ["numpy>=1.24", "shapely>=2.0"]
 
 [project.optional-dependencies]
 # PyYAML is optional at run time (a subset parser covers the requirement files under KiCad's bundled Python); Shapely merges pour

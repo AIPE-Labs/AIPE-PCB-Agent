@@ -25,7 +25,7 @@ review: nothing has been fabricated, energised or measured.
 To try it (no KiCad, no clone needed):
 
 ```text
-python -m pip install "aipe-pcb-agent @ git+https://github.com/AIPE-Labs/AIPE-PCB-Agent@v0.4.0"
+python -m pip install "aipe-pcb-agent @ git+https://github.com/AIPE-Labs/AIPE-PCB-Agent@v0.4.1"
 aipe-pcb self-test      # 22 checks of the pure-Python parts; says what it does not show
 aipe-pcb describe       # every command, and whether it needs a clone or KiCad, as JSON
 aipe-pcb doctor         # what is installed here
