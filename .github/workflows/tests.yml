@@ -8,6 +8,8 @@ name: Tests
 #                  while exercising nothing.
 #   manifest     - aipe.yaml against the AIPE-Registry validator at a pinned release, alone and with AIPE-Core's manifest.
 #   quickstart   - what aipe.yaml promises a newcomer: the built wheel in a clean environment, an empty directory, no KiCad.
+#   wheel-board  - what the contract promises a caller: the wheel alone in a virtual environment, KiCad from the install
+#                  script, the checkout deleted, one board through every stage (about 40 minutes).
 # Generating and routing the DAB boards takes tens of minutes per board and lives in dab-boards.yml.
 # release.yml waits for this workflow: a push to main is released only after all jobs here have succeeded.
 
@@ -136,3 +138,72 @@ jobs:
                   assert described["version"] == where[1] and described["import_name"] == "automation"
           assert os.listdir(".") == [], "the declared commands must not write into the current directory"
           PY
+
+  wheel-board:
+    name: one board in full from the installed wheel, in a clean environment, checkout deleted
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: src
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"   # deliberately not the interpreter KiCad uses (3.12): the build must work across the two
+      - name: KiCad 10 as the documentation says
+        run: bash src/automation/setup/install_kicad_ubuntu.sh
+      - name: A virtual environment with the wheel and nothing else; then the checkout is deleted
+        run: |
+          set -euo pipefail
+          python -m pip install build
+          python -m build --wheel --outdir "$RUNNER_TEMP/dist" src
+          python -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install "$RUNNER_TEMP"/dist/*.whl
+          "$RUNNER_TEMP/venv/bin/pip" list
+          cp -r src/tests/fixtures/workflows-run "$RUNNER_TEMP/workflows-run"
+          rm -rf src
+          mkdir "$RUNNER_TEMP/empty"
+      - name: doctor, new-project with a run's devices, build of every stage
+        working-directory: ${{ runner.temp }}/empty
+        run: |
+          set -uo pipefail
+          export PATH="$RUNNER_TEMP/venv/bin:$PATH"
+          python -c "import automation.cli as c; print(c.__file__); assert 'site-packages' in c.__file__"
+          aipe-pcb doctor --require-kicad
+          aipe-pcb new-project --project-dir "$RUNNER_TEMP/boards" --from-workflows "$RUNNER_TEMP/workflows-run" > /dev/null
+          code=0   # the shell runs with -e: the outcome code must reach the check below, not end the step
+          aipe-pcb build --project-dir "$RUNNER_TEMP/boards" --board primary-power > "$RUNNER_TEMP/build.json" || code=$?
+          echo "build exit code $code"
+          python - "$RUNNER_TEMP/build.json" "$code" <<'PY'
+          import json, pathlib, sys
+          s = json.loads(pathlib.Path(sys.argv[1]).read_text())
+          print(json.dumps({k: s.get(k) for k in ("outcome", "reason", "stages_completed", "routing", "wall_time_s", "tools", "bridge_devices")}, indent=2))
+          assert int(sys.argv[2]) == s["outcome_exit_code"] and s["outcome"] in ("generated_clean", "generated_not_clean"), s.get("reason")
+          assert s["stages_completed"] == ["schematic", "floorplan", "copper", "route", "verify"]
+          assert s["tools"]["aipe_pcb_agent"][0].isdigit() and s["tools"]["host_shapely"] and s["tools"]["host_python"].startswith("3.10")
+          assert s["selection_applied"] is True and s["bridge_devices"]["mpn"] == "C4MS047120K"
+          assert s["erc"]["executed"] and s["drc"]["executed"] and s["netlist_equality"]["model_schematic_board_equal"] and s["exports"]["status"] == "passed"
+          # the requested device has the footprint and nets of the example's, so the copper is the recorded one
+          r = s["routing"]
+          assert r["stopped_by"] == "completed" and (r["tracks"], r["vias"], r["connections_open"]) == (2501, 436, 26), r
+          PY
+      - name: Nothing was written outside the project directory
+        run: |
+          set -euo pipefail
+          D="$RUNNER_TEMP/boards"
+          test -s "$D/primary-power/dab-primary.kicad_pcb"
+          test -s "$D/summary_primary-power.json"
+          grep -c C4MS047120K "$D/components/bom_primary-power.csv"
+          test -z "$(ls -A "$RUNNER_TEMP/empty")"
+          SITE=$("$RUNNER_TEMP/venv/bin/python" -c "import automation.cli, pathlib; print(pathlib.Path(automation.cli.__file__).parents[1])")
+          test ! -e "$SITE/.aipe"
+          test ! -e "$SITE/.work"
+          test ! -e "$SITE/examples"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dab-10kw-from-wheel
+          path: |
+            ${{ runner.temp }}/boards
+            !${{ runner.temp }}/boards/**/libraries/**
+          retention-days: 30

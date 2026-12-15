@@ -1,6 +1,32 @@
 # Changelog
 
-## 0.4.0 - 2026-12-14
+## 0.4.1 - 2026-12-15
+
+### Fixed
+- **The install line of 0.4.0 could not build a routed board.** `aipe-pcb build` failed at the copper stage with
+  `ModuleNotFoundError: No module named 'shapely'` in an environment made as documented (a virtual environment with
+  the wheel, KiCad 10 from the install script): the pour rectangles are merged with Shapely in the interpreter that
+  runs `aipe-pcb`, and the wheel listed Shapely only as the extra `geometry`. Shapely 2 is now a dependency of the
+  wheel. Found by the first full builds of AIPE-Workflows through 0.4.0.
+  Why our CI did not see it: the three routed boards were built from a checkout with the system interpreter, where
+  the KiCad install script had put `python3-shapely`; the job that used the installed wheel in a clean environment
+  built only the stages `schematic,floorplan` and never reached the copper stage.
+- `aipe-pcb doctor` said `can_generate_boards: true` in that environment. It now also imports numpy and Shapely in
+  its own interpreter, lists what is missing in `missing_for_board_generation`, and exits 3 with `--require-kicad`.
+  `build` and `verify` use the same detection and answer `not_executed` (exit 3) before any board is touched, instead
+  of `failed` after the first stages.
+- `doctor` prints `outcome` (`ready` or `not_executed`) and `reason` like every other command; the contract said so
+  and 0.4.0 did not do it. Without `--require-kicad` its exit code stays 0.
+- The heading of 0.4.0 below said 2026-12-14; the tag was created on 2026-12-15.
+
+### Added
+- `tools.host_numpy` and `tools.host_shapely` in `doctor` and in every summary (the pours depend on Shapely).
+- CI, in the workflow a release waits for: one board (`primary-power`) is built in full from the installed wheel, in
+  a virtual environment that holds nothing but the wheel and its dependencies, with the checkout deleted, and must
+  come out with the recorded counts. It runs on every pull request and on every push to `main`; the release is
+  tagged only after it has passed.
+
+## 0.4.0 - 2026-12-15
 
 Boards for a design run, from the installed package: another program (AIPE-Workflows first) hands over a board
 request, calls `aipe-pcb build` in a directory of its own and reads one JSON summary. The contract is

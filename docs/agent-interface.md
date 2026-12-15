@@ -6,7 +6,7 @@ run from the repository root. `<board>` is `primary-power`, `secondary-power` or
 ## Start here
 
 ```text
-python -m pip install "aipe-pcb-agent @ git+https://github.com/AIPE-Labs/AIPE-PCB-Agent@v0.4.0"
+python -m pip install "aipe-pcb-agent @ git+https://github.com/AIPE-Labs/AIPE-PCB-Agent@v0.4.1"
 aipe-pcb describe
 ```
 
@@ -16,7 +16,7 @@ its exit codes. The table below says the same for people.
 | Command | Needs a clone | Needs KiCad 10 | Exit codes |
 |---|---|---|---|
 | `aipe-pcb describe` | no | no | 0 |
-| `aipe-pcb doctor [--require-kicad]` | no | no | 0; 3 with `--require-kicad` when a board build would be `not_executed` |
+| `aipe-pcb doctor [--require-kicad]` | no | no | 0 (read `outcome`: `ready` or `not_executed`); 3 with `--require-kicad` when a board build would be `not_executed` |
 | `aipe-pcb self-test` | no | no | 0 every check passed; 1 a check failed |
 | `aipe-pcb new-project --project-dir DIR [--request F \| --from-workflows RUN_DIR]` | no | no | 0 written; 2 refused |
 | `aipe-pcb build --project-dir DIR --board B\|all ...`, `aipe-pcb verify ...` | no | yes | the outcome: 0, 1, 2, 3, 4 or 5 (below) |

@@ -317,7 +317,46 @@ class Calls(unittest.TestCase):
             self.assertEqual(doctor.returncode, 3)
             report = json.loads(doctor.stdout)
             self.assertEqual(report['missing_for_board_generation'], payload['missing_for_board_generation'])  # one detection for both
-            self.assertEqual(set(report['tools']), {'aipe_pcb_agent', 'kicad', 'python', 'pcbnew', 'numpy', 'host_python'})
+            self.assertEqual(set(report['tools']), {'aipe_pcb_agent', 'kicad', 'python', 'pcbnew', 'numpy', 'host_python', 'host_numpy', 'host_shapely'})
+            self.assertEqual((report['outcome'], bool(report['reason'])), ('not_executed', True))
+            self.assertEqual(json.loads(cli('doctor', env=self.NO_KICAD).stdout)['outcome'], 'not_executed')  # exit 0 without the flag, same answer
+
+    def test_a_missing_host_package_is_found_before_the_build_not_inside_it(self):
+        # 0.4.0 listed Shapely as an extra: doctor said a board could be built and the build then failed at the copper stage.
+        # A stand-in kicad-cli makes KiCad itself "present", so the only thing missing is the package of this interpreter.
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            fake = tmp / 'bin'
+            fake.mkdir()
+            (fake / 'kicad-cli').write_text('#!/bin/sh\necho 10.0.9\n', encoding='utf-8')
+            (fake / 'kicad-cli').chmod(0o755)
+            (fake / 'python3').write_text(f'#!/bin/sh\nexec {sys.executable} "$@"\n', encoding='utf-8')
+            (fake / 'python3').chmod(0o755)
+            stubs = tmp / 'stubs'
+            stubs.mkdir()
+            (stubs / 'pcbnew.py').write_text('def Version():\n    return "10.0.9"\n', encoding='utf-8')
+            broken = tmp / 'broken'
+            broken.mkdir()
+            (broken / 'shapely.py').write_text('raise ImportError("shapely is not installed (test stand-in)")\n', encoding='utf-8')
+            base = {'AIPE_KICAD_CLI': str(fake / 'kicad-cli')}
+            ready = subprocess.run([sys.executable, '-m', 'automation.cli', 'doctor', '--require-kicad'], cwd=ROOT, capture_output=True, text=True,
+                                   env={**os.environ, **base, 'PYTHONPATH': os.pathsep.join([str(ROOT), str(stubs)])})
+            self.assertEqual((ready.returncode, json.loads(ready.stdout)['outcome']), (0, 'ready'), ready.stdout + ready.stderr)
+            env = {**os.environ, **base, 'PYTHONPATH': os.pathsep.join([str(broken), str(ROOT), str(stubs)])}
+            project = tmp / 'p'
+            self.assertEqual(subprocess.run([sys.executable, '-m', 'automation.cli', 'new-project', '--project-dir', str(project)], cwd=ROOT,
+                                            capture_output=True, text=True, env=env).returncode, 0)
+            doctor = subprocess.run([sys.executable, '-m', 'automation.cli', 'doctor', '--require-kicad'], cwd=ROOT, capture_output=True, text=True, env=env)
+            report = json.loads(doctor.stdout)
+            self.assertEqual((doctor.returncode, report['outcome'], report['can_generate_boards']), (3, 'not_executed', False))
+            self.assertEqual(len(report['missing_for_board_generation']), 1)
+            self.assertIn('shapely', report['missing_for_board_generation'][0])
+            build = subprocess.run([sys.executable, '-m', 'automation.cli', 'build', '--project-dir', str(project), '--board', 'all'], cwd=ROOT,
+                                   capture_output=True, text=True, env=env)
+            payload = json.loads(build.stdout)
+            self.assertEqual((build.returncode, payload['outcome']), (3, 'not_executed'), build.stderr)
+            self.assertEqual(payload['missing_for_board_generation'], report['missing_for_board_generation'])
+            self.assertEqual(sorted(p.name for p in project.iterdir()), ['requirements'])  # no board was touched
 
     def test_refusals_exit_2_before_anything_is_created(self):
         with tempfile.TemporaryDirectory() as tmp:

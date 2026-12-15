@@ -22,7 +22,7 @@ dependencies:
   - {id: aipe.core, version: 0.1.x, optional: true}
 compatibility: {core: 0.1.x, engineering_state: 0.1.x, integration: mapped}
 quickstart:
-  install: 'python -m pip install "aipe-pcb-agent @ git+https://github.com/AIPE-Labs/AIPE-PCB-Agent@v0.4.0"'
+  install: 'python -m pip install "aipe-pcb-agent @ git+https://github.com/AIPE-Labs/AIPE-PCB-Agent@v0.4.1"'
   requires:
     - python>=3.10
     - git (the package is installed from its release tag, not from PyPI)
@@ -33,7 +33,7 @@ quickstart:
   # first_command prints the commands and, for each, whether it needs a checkout or KiCad, with inputs, outputs and exit codes, as JSON.
   first_command: aipe-pcb describe
   entry_points:
-    - {kind: documentation, url: 'https://github.com/AIPE-Labs/AIPE-PCB-Agent/blob/v0.4.0/docs/agent-interface.md'}
+    - {kind: documentation, url: 'https://github.com/AIPE-Labs/AIPE-PCB-Agent/blob/v0.4.1/docs/agent-interface.md'}
 tasks:
   - task: Generate the three boards of a 10 kW dual-active-bridge converter as KiCad 10 projects from requirement files
     capability: requirement-driven-pcb-generation
@@ -66,7 +66,7 @@ tools:
     interfaces: [python, cli]
     platforms: [windows, linux, macos]
     url: 'https://www.python.org/'
-    limitations: ['Python 3.10+ with numpy; PyYAML optional (a subset parser covers the requirement files); Shapely optional on the host for pour merging and copper-island analysis; pytest for the test suite.']
+    limitations: ['Python 3.10+ with numpy and Shapely 2 (both installed with the wheel; Shapely merges the pour rectangles of a board build); PyYAML optional (a subset parser covers the requirement files); pytest for the test suite.']
 connectors: []
 validation:
   status: tested

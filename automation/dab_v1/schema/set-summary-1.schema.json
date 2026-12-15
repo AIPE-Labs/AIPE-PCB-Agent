@@ -97,7 +97,7 @@
         "pcbnew",
         "numpy"
       ],
-      "description": "python, pcbnew and numpy are those of KiCad's interpreter",
+      "description": "python, pcbnew and numpy are those of KiCad's interpreter; host_python, host_numpy and host_shapely those of the interpreter that runs aipe-pcb",
       "properties": {
         "aipe_pcb_agent": {
           "type": [
@@ -130,6 +130,18 @@
           ]
         },
         "host_python": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "host_numpy": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "host_shapely": {
           "type": [
             "string",
             "null"
