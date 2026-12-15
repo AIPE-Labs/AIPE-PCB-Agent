@@ -302,6 +302,8 @@ def board_summary(board: str, log: dict, tools: dict) -> dict:
             open_nets=sorted(drc.get('unconnected_nets') or {}), tracks=routing.get('tracks'), vias=routing.get('vias'), pours=routing.get('zones'),
             budget=dict(time_budget_s=routing.get('time_budget_s'), work_budget_expansions=None),
             expansions=routing.get('expansions'), stopped_by=routing.get('stopped_by'),
+            # only a router that finished on its own gives the same copper on any machine
+            counts_depend_on_machine_speed=routing.get('stopped_by') != 'completed',
             note='connections_open counts the unconnected items KiCad lists (it lists at most about 500 per report)')
     netlist = records.get('netlist')
     summary['netlist_equality'] = dict(executed=True, model_schematic_board_equal=bool(netlist.get('passed')),
@@ -350,6 +352,8 @@ def board_summary(board: str, log: dict, tools: dict) -> dict:
             outcome = 'generated_not_clean' if reasons else 'generated_clean'
             if not reasons:
                 text.append('every stage ran; no ERC or DRC finding, no open connection, netlists equal, exports complete')
+    if (summary.get('routing') or {}).get('counts_depend_on_machine_speed'):
+        text.append('the router was stopped by its wall-time limit, so the routing counts depend on the speed of the machine')
     summary.update(outcome=outcome, outcome_exit_code=EXIT[outcome], not_clean_reasons=reasons, reason='; '.join(text))
 
     listed = [directory / f'{name}.kicad_sch', directory / f'{name}.kicad_pcb', directory / f'{name}.kicad_pro', dru]

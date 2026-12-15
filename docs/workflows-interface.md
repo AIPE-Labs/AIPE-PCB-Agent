@@ -288,21 +288,26 @@ On the runner a power board spends about 1 min before routing, 17 min routing an
 exports. The three boards are independent and can run in parallel jobs. `--stages schematic,floorplan` (schematic,
 ERC, placement) takes about 3 min and is enough to show that a selection reached the board.
 
-### A budget of work instead of a time box (assessed for 0.4.0)
+### A budget of work instead of a time box (measured in 0.4.0, not switched)
 
-The control board's result depends on the machine only because the router's budget is wall time. The router already
-counts the nodes each search expands (`max_nodes` limits one search by that count), and the time box is tested at
-seven places: between router phases, before a further signal-order trial (with a prediction from the previous
-trial's duration), before each rip-up round, and per net in the final retry. Replacing those tests by a cumulative
-count of expanded nodes is a contained change to one module (`grid_router.py`), covered by the host tests, and gives
-the same copper on any machine for the same inputs; the wall-time limit stays as a safety net, and `stopped_by` says
-which of the two ended the routing. What it needs beyond the code: one calibration run per board on the CI runner to
-read the number of expansions that corresponds to today's behaviour, and the acceptance that a slow machine then
-takes longer instead of routing less (the control board, cut at 45 minutes on the runner today, would run until its
-work budget is spent; estimated one and a half to two hours there). Plan: 0.4.0 records the cumulative expansions and
-`stopped_by` in every summary, and switches the budget to expansions if the calibration run shows the control board
-finishing inside the workflow's time limit; otherwise the switch moves to 0.5.0 and 0.4.0 ships the wall-time box
-with `stopped_by: wall_time_limit` visible. The time box is not enlarged to hide the difference.
+The router counts the nodes its searches expand; 0.4.0 reports the total as `routing.expansions`. The count does not
+depend on the machine: the power boards gave 68,546,097 and 71,106,914 expansions on every run, with routing times
+from 1091 to 2031 s and from 1204 to 2278 s. Their router finishes on its own, so their time limit is a safety net
+(6000 s) and their copper is the same everywhere; CI fails if it is not.
+
+The control board does not finish. Measured on GitHub runners (ubuntu-24.04, KiCad 10.0.9):
+
+| time limit | routing | expansions | what the router got through | tracks / vias | open |
+|---|---|---|---|---|---|
+| 2700 s | 2704 s | 166,153,646 | first signal order cut with 4 of 160 nets left; no rip-up, no retry | 2739 / 558 | 46 |
+| 2700 s | 2724 s | 182,569,565 | first signal order complete, cut after it | 2827 / 579 | 30 |
+| 9000 s | 7171 s | 361,798,170 | two signal orders (171,360,577 expansions each, 25 and 20 unresolved), a third did not fit; rip-up and retry ran | 2764 / 612 | 18 |
+
+So the control board's counts depend on the machine at 2700 s (`routing.counts_depend_on_machine_speed: true`,
+`stopped_by: "wall_time_limit"`), and letting it run to its natural end would take about four signal orders, near four
+hours on a runner. 0.4.0 keeps the 2700 s limit for it and says so in every summary. A budget in expansions (about
+200 million: one signal order plus rip-up and retry, 50 to 70 minutes of routing on a runner, the same copper on any
+machine) is the planned replacement; `--work-budget` is refused until it exists.
 
 ### Resuming
 
@@ -387,7 +392,8 @@ Announced to the consumer before they were made; nothing was removed or renamed.
    and routing run); `bridge_devices.maker`, `.vds_rating_V`, `.dc_bus_V`, `.requirement_bus_V`; `bridge_devices` is
    `null` for the control board, whose `selection_applied` is `false`; `stages_requested`; `failed_stage` in a board
    summary; `erc.by_type`, `erc.latest`, `drc.latest`, `drc.unconnected_items`; `routing.note`;
-   `exports.artifacts`, `.manifest`, `.manifest_sha256`; `project_dir` on stdout only.
+   `routing.counts_depend_on_machine_speed`; `exports.artifacts`, `.manifest`, `.manifest_sha256`; `project_dir` on
+   stdout only.
 8. **`request.fields_used` and `fields_ignored` are dotted leaf paths** (`"source.kind"`,
    `"switches.primary.vds_rating_V"`, `"informative.currents"`), not the group names of the example in section 4. In
    a power board's summary the other side's fields (`"switches.secondary.mpn"` in the primary board's) are under

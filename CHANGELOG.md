@@ -38,7 +38,8 @@ request, calls `aipe-pcb build` in a directory of its own and reads one JSON sum
   root; scratch files and router checkpoints are under `DIR/.work/`. CI builds a board from the wheel in an empty
   directory with the checkout deleted.
 - The router reports the work it did (`routing.expansions`: nodes expanded by its searches, independent of machine
-  speed) and what stopped it (`routing.stopped_by`: `completed` or `wall_time_limit`).
+  speed) and what stopped it (`routing.stopped_by`: `completed` or `wall_time_limit`); `routing.counts_depend_on_machine_speed`
+  is true whenever the router did not finish on its own, and the `reason` then says so.
 - `build --resume` skips the stages whose hash records under `DIR/.work/<board>/` still describe the files on disk.
 - The newest ERC and DRC reports are also at `verification/erc|drc/latest/<board>/`.
 - `doctor` checks KiCad's own Python for `pcbnew` and numpy, no longer asks for a clone, and prints the `tools` block
@@ -51,7 +52,7 @@ request, calls `aipe-pcb build` in a directory of its own and reads one JSON sum
   routing and change the result. Their router finishes on its own; the limit is now only a safety net, and CI fails
   when a power board is not `stopped_by: completed` or differs from the recorded counts (2501 tracks / 436 vias /
   26 open; 2598 / 449 / 23). The control board's router does not finish inside its limit: its counts depend on the
-  machine (3089 and 2827 tracks on two runs the same day) and its summary says `stopped_by: wall_time_limit`. A
+  machine (46, 30 and 28 open connections on three runs at 2700 s; 18 at 9000 s, still not finished) and its summary says `stopped_by: wall_time_limit`. A
   caller's own timeout must exceed the limit plus about 15 minutes of verification and exports.
 - A schematic with ERC findings no longer stops the build: the board is routed and verified and ends
   `generated_not_clean` with `erc_errors` or `erc_warnings`.
@@ -64,7 +65,8 @@ request, calls `aipe-pcb build` in a directory of its own and reads one JSON sum
 
 ### Not in this release
 - A work budget (`--work-budget`, expansions instead of seconds) that would make the control board reproducible on
-  any machine: the option is refused. The import name stays `automation`; the rename to `aipe_pcb` is planned for 0.5.0.
+  any machine: the option is refused. Measured for it: one signal order of the control board costs 171 million
+  expansions; the numbers are in section 6 of the contract. The import name stays `automation`; the rename to `aipe_pcb` is planned for 0.5.0.
 
 ### Fixed
 - `python -m automation.sic_v3.verify_package` and `review_package` no longer fail at their first file read when the V3
