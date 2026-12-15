@@ -66,7 +66,8 @@ request, calls `aipe-pcb build` in a directory of its own and reads one JSON sum
 ### Not in this release
 - A work budget (`--work-budget`, expansions instead of seconds) that would make the control board reproducible on
   any machine: the option is refused. Measured for it: one signal order of the control board costs 171 million
-  expansions; the numbers are in section 6 of the contract. The import name stays `automation`; the rename to `aipe_pcb` is planned for 0.5.0.
+  expansions; the numbers are in section 6 of the contract. Planned for 0.5.0 with about 200 million expansions
+  for the control board, which means 50 to 70 minutes of routing on a runner and needs the caller's agreement first. The import name stays `automation`; the rename to `aipe_pcb` is planned for 0.5.0.
 
 ### Fixed
 - `python -m automation.sic_v3.verify_package` and `review_package` no longer fail at their first file read when the V3
