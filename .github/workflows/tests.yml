@@ -54,6 +54,10 @@ jobs:
           python3 -c "import pcbnew; print('pcbnew', pcbnew.Version())"
       - name: Run the whole suite; KiCad-dependent tests must run, not skip
         run: python3 -m pytest -q -rs
+      - name: The suite changed no tracked file (tests write to temporary directories)
+        run: |
+          git status --porcelain --untracked-files=no
+          test -z "$(git status --porcelain --untracked-files=no)"
 
   manifest:
     name: aipe.yaml passes the AIPE-Registry validator

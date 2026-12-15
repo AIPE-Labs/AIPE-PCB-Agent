@@ -53,12 +53,30 @@ def paths(req, board: str) -> dict:
                 manufacturing=rq.MANUFACTURING / board, verification=rq.VERIFICATION)
 
 
+def copy_latest(kind: str, board: str, report) -> str | None:
+    """Copy the newest report to the stable path verification/<kind>/latest/<board>/<kind>.json; returns that path."""
+    if not report or not Path(report).is_file():
+        return None
+    target = rq.VERIFICATION / kind / 'latest' / board / f'{kind}.json'
+    target.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(report, target)
+    return rq.rel(target)
+
+
 def stage_erc(req, board: str) -> dict:
     p = paths(req, board)
     code, manifest = run_check('erc', p['sch'], p['verification'] / 'erc', cli=find_kicad_cli())
     data = read(manifest)
+    report = read(data['report']) if data.get('report') and Path(data['report']).exists() else {}
+    by_severity, by_type = {}, {}
+    for sheet in report.get('sheets', []):
+        for v in sheet.get('violations', []):
+            by_severity[v.get('severity')] = by_severity.get(v.get('severity'), 0) + 1
+            by_type[f"{v.get('type')}:{v.get('severity')}"] = by_type.get(f"{v.get('type')}:{v.get('severity')}", 0) + 1
+    latest = copy_latest('erc', board, data.get('report'))
     return dict(exit_code=code, manifest=rq.rel(manifest), finding_count=data.get('finding_count'), status=data.get('status'),
-                report_sha256=data.get('report_sha256'))
+                report_sha256=data.get('report_sha256'), report=rq.rel(data['report']) if data.get('report') else None, latest=latest,
+                by_severity=dict(sorted(by_severity.items())), by_type=dict(sorted(by_type.items())))
 
 
 def stage_drc(req, board: str) -> dict:
@@ -80,7 +98,7 @@ def stage_drc(req, board: str) -> dict:
                 unconnected_nets[net] = unconnected_nets.get(net, 0) + 1
     return dict(exit_code=code, manifest=rq.rel(manifest), finding_counts=data.get('finding_counts'), status=data.get('status'),
                 by_type=dict(sorted(by_type.items())), ignored_checks=report.get('ignored_checks', []), report_sha256=data.get('report_sha256'),
-                report=rq.rel(data['report']) if data.get('report') else None,
+                report=rq.rel(data['report']) if data.get('report') else None, latest=copy_latest('drc', board, data.get('report')),
                 unconnected_nets=dict(sorted(unconnected_nets.items(), key=lambda kv: (-kv[1], kv[0]))),
                 note='KiCad lists at most about 500 unconnected items per report; counts are of listed items (pad ends), not of nets')
 
@@ -112,7 +130,7 @@ def stage_netlist(req, board: str) -> dict:
     out.parent.mkdir(parents=True, exist_ok=True)
     script = f'''
 import json, sys
-sys.path.insert(0, {str(ROOT)!r})
+sys.path.append({str(ROOT)!r})
 from automation.verification.netlist_check_sic import load_xml, load_board, compare
 parts = json.loads(open({str(rq.DESIGN / f'circuit_{board}.json')!r}, encoding='utf-8').read())
 expected = {{(p['ref'], str(k)): v for p in parts for k, v in p['nets'].items() if v}}
@@ -127,7 +145,7 @@ row['passed'] = sm['exact'] and bm['exact'] and not ad and not bd
 open({str(out)!r}, 'w', encoding='utf-8').write(json.dumps(row, indent=2) + chr(10))
 print('netlist', row['passed'], sm['mismatches'], bm['mismatches'])
 '''
-    completed = subprocess.run([str(kicad_python()), '-c', script], capture_output=True, text=True, encoding='utf-8', errors='replace', cwd=str(ROOT), timeout=600)
+    completed = subprocess.run([str(kicad_python()), '-c', script], capture_output=True, text=True, encoding='utf-8', errors='replace', cwd=rq.child_cwd(), env=rq.child_env(), timeout=600)
     if completed.returncode:
         return dict(passed=False, error=(completed.stdout + completed.stderr)[-1500:])
     row = read(out)
@@ -142,7 +160,7 @@ def stage_quality(req, board: str, drc_manifest: str | None) -> dict:
             '--plan', str(rq.EXAMPLE / 'pcb' / f'routing_plan_{board}.json'), '--report', str(rq.EXAMPLE / 'pcb' / f'routing_report_{board}.json')]
     if drc_manifest:
         args += ['--drc', str(ROOT / drc_manifest)]
-    completed = subprocess.run(args, capture_output=True, text=True, encoding='utf-8', errors='replace', cwd=str(ROOT), timeout=900)
+    completed = subprocess.run(args, capture_output=True, text=True, encoding='utf-8', errors='replace', cwd=rq.child_cwd(), env=rq.child_env(), timeout=900)
     result = dict(exit_code=completed.returncode, log=(completed.stdout + completed.stderr)[-800:])
     metrics = out / f'routing_quality_{board}.json'
     if metrics.exists():
@@ -211,7 +229,7 @@ def stage_layout(req, board: str) -> dict:
     spec_path.write_text(json.dumps(layout_spec(req, board), indent=2) + '\n', encoding='utf-8')
     args = [sys.executable, str(ROOT / 'automation/verification/check_sic_layout.py'), str(p['pcb']), '--spec', str(spec_path), '--model',
             str(rq.DESIGN / f'circuit_{board}.json'), '--output', str(out), '--label', board]
-    completed = subprocess.run(args, capture_output=True, text=True, encoding='utf-8', errors='replace', cwd=str(ROOT), timeout=1800)
+    completed = subprocess.run(args, capture_output=True, text=True, encoding='utf-8', errors='replace', cwd=rq.child_cwd(), env=rq.child_env(), timeout=1800)
     result = dict(exit_code=completed.returncode, log=(completed.stdout + completed.stderr)[-1200:], spec=rq.rel(spec_path))
     metrics = out / f'layout_metrics_{board}.json'
     if metrics.exists():
@@ -226,11 +244,11 @@ def stage_islands(req, board: str) -> dict:
     out = p['verification'] / 'engineering_checks'
     out.mkdir(parents=True, exist_ok=True)
     nets = ['BUS_P', 'PGND', 'SW_A', 'SW_B', 'XF_B', 'AC_B', 'GND_CTRL', '12V_E', '3V3'] if req.board(board)['side'] != 'control' else ['GND_CTRL', '5V0', '3V3', '12V_E']
-    raw = ROOT / '.aipe' / 'dab' / f'copper_{board}.json'
+    raw = rq.WORK / f'copper_{board}.json'
     raw.parent.mkdir(parents=True, exist_ok=True)
-    script = (f'import sys; sys.path.insert(0, {str(ROOT)!r}); from automation.kicad_tools.copper_connectivity import export; '
+    script = (f'import sys; sys.path.append({str(ROOT)!r}); from automation.kicad_tools.copper_connectivity import export; '
               f'export({str(p["pcb"])!r}, {str(raw)!r}, {nets!r})')
-    completed = subprocess.run([str(kicad_python()), '-c', script], capture_output=True, text=True, encoding='utf-8', errors='replace', cwd=str(ROOT), timeout=900)
+    completed = subprocess.run([str(kicad_python()), '-c', script], capture_output=True, text=True, encoding='utf-8', errors='replace', cwd=rq.child_cwd(), env=rq.child_env(), timeout=900)
     if completed.returncode:
         return dict(passed=None, error=(completed.stdout + completed.stderr)[-800:])
     try:
@@ -269,7 +287,9 @@ def run(req, board: str, stages: list, fresh_export: bool = True) -> dict:
     if routing_report.exists():
         rep = read(routing_report)
         summary['routing'] = dict(tracks=rep.get('tracks'), vias=rep.get('vias'), zones=rep.get('zones'), unresolved=len(rep.get('unresolved', [])),
-                                  seconds=rep.get('wall_seconds'), file=rq.rel(routing_report), sha256=sha(routing_report))
+                                  seconds=rep.get('wall_seconds'), file=rq.rel(routing_report), sha256=sha(routing_report),
+                                  expansions=(rep.get('work') or {}).get('expansions'), stopped_by=(rep.get('work') or {}).get('stopped_by'),
+                                  time_budget_s=(rep.get('time_budget') or {}).get('seconds'))
     summary['scope'] = ('CAD evidence only: native ERC/DRC under the recorded rule set, export hashes, pad/net equality and geometric layout metrics. '
                         'No electrical, thermal, EMI, insulation or manufacturability qualification is established by these checks.')
     summary_path.parent.mkdir(parents=True, exist_ok=True)

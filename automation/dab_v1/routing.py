@@ -102,7 +102,7 @@ def route(req, board: str, time_budget_s: float = 0.0) -> dict:
         if zone.GetParentFootprint() is None:  # footprint rule areas (heat-sink keep-outs) belong to the placement
             pcb_board.Remove(zone)
     nets = sorted(n.GetNetname() for n in pcb_board.GetNetInfo().NetsByNetcode().values() if n.GetNetCode())
-    checkpoint = rq.ROOT / '.aipe' / 'dab' / 'checkpoints' / f'{cfg["name"]}.kicad_pcb'
+    checkpoint = rq.WORK / 'checkpoints' / f'{cfg["name"]}.kicad_pcb'
     checkpoint.parent.mkdir(parents=True, exist_ok=True)
     plan = build_plan(req, board, record, nets, board_path, time_budget_s=time_budget_s, checkpoint=checkpoint)
     save_json(PCB_DIR / f'routing_plan_{board}.json', plan)
@@ -120,6 +120,8 @@ def route(req, board: str, time_budget_s: float = 0.0) -> dict:
     budget = report.get('time_budget') or {}
     print(f'{board}: tracks {report["tracks"]} vias {report["vias"]} zones {report["zones"]} unresolved {len(report["unresolved"])} in {report["wall_seconds"]} s'
           + (' (time budget exceeded: see report.time_budget)' if budget.get('exceeded') else ''), flush=True)
+    work = report.get('work') or {}
+    print(f'{board}: router work {work.get("expansions")} expansions in {work.get("searches")} searches, stopped by {work.get("stopped_by")}', flush=True)
     return report
 
 

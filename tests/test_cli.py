@@ -31,7 +31,7 @@ class TemplateTests(unittest.TestCase):
 
     def test_wheel_configuration_ships_the_template_and_the_console_script(self):
         text = (ROOT / 'pyproject.toml').read_text(encoding='utf-8')
-        self.assertIn('"automation.dab_v1" = ["template/*.yaml"]', text)
+        self.assertIn('"automation.dab_v1" = ["template/*.yaml", "schema/*.json"]', text)
         self.assertIn('aipe-pcb = "automation.cli:main"', text)
 
 
@@ -73,7 +73,14 @@ class DescribeAndDoctorTests(unittest.TestCase):
             self.assertEqual(sorted(command['needs']), ['checkout', 'kicad'], command['command'])
             self.assertTrue(command['exit_codes'], command['command'])
         standalone = [c['command'].split()[1] for c in data['commands'] if c['command'].startswith('aipe-pcb') and not c['needs']['checkout']]
-        self.assertEqual(standalone, ['describe', 'doctor', 'self-test', 'new-project'])
+        self.assertEqual(standalone, ['describe', 'doctor', 'self-test', 'new-project', 'build', 'verify', 'summary'])
+        self.assertEqual([c['command'].split()[1] for c in data['commands'] if c['needs']['kicad'] and not c['needs']['checkout']], ['build', 'verify'])
+        from automation.dab_v1 import contract
+        build = next(c for c in data['commands'] if c['command'].startswith('aipe-pcb build'))
+        self.assertEqual(build['default_time_budget_s'], contract.DEFAULT_TIME_BUDGET_S)
+        self.assertNotIn('work-budget', json.dumps(data))  # not offered while it does not exist
+        for name, path in data['schemas'].items():
+            self.assertEqual(json.loads((ROOT / path).read_text(encoding='utf-8'))['properties']['schema']['const'], name)
         self.assertTrue(all(c['needs']['checkout'] for c in data['commands'] if c['command'].startswith('python -m')))
 
     def test_every_module_named_by_describe_exists(self):
@@ -87,9 +94,10 @@ class DescribeAndDoctorTests(unittest.TestCase):
         self.assertEqual(done.returncode, 0, done.stderr)
         report = json.loads(done.stdout)
         self.assertEqual(report['checkout'], str(ROOT))
-        self.assertEqual(report['can_generate_boards'], report['kicad']['is_version_10'])
+        self.assertEqual(report['can_generate_boards'], bool(report['kicad']['is_version_10'] and report['kicad'].get('pcbnew') and report['kicad'].get('numpy')))
+        self.assertEqual(report['can_generate_boards'], report['missing_for_board_generation'] == [])
         strict = run_cli('doctor', '--require-kicad')
-        self.assertEqual(strict.returncode, 0 if report['kicad']['is_version_10'] else 2)
+        self.assertEqual(strict.returncode, 0 if report["can_generate_boards"] else 3)
 
     def test_new_project_writes_a_valid_requirement_set_and_refuses_a_module(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -97,11 +105,12 @@ class DescribeAndDoctorTests(unittest.TestCase):
             self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
             self.assertEqual(len(list((Path(tmp) / 'p/requirements').glob('*.yaml'))), 10)
             rq.Requirements(Path(tmp) / 'p/requirements')
-            bad = Path(tmp) / 'selection.json'
-            bad.write_text(json.dumps(dict(schema=1, switches=dict(primary=dict(mpn='X', maker='Y', package='power module')))), encoding='utf-8')
-            refused = run_cli('new-project', '--project-dir', str(Path(tmp) / 'q'), '--selection', str(bad))
+            bad = Path(tmp) / 'request.json'
+            bad.write_text(json.dumps(dict(schema='aipe.pcb-agent/board-request/1', source=dict(kind='test'), switches=dict(primary=dict(
+                mpn='X', maker='Y', package='power module', vds_rating_V=1200, dc_bus_V=800)))), encoding='utf-8')
+            refused = run_cli('new-project', '--project-dir', str(Path(tmp) / 'q'), '--request', str(bad))
         self.assertEqual(refused.returncode, 2)
-        self.assertIn('selection refused', refused.stdout)
+        self.assertEqual(json.loads(refused.stdout)['outcome'], 'refused')
 
 
 class ManifestTests(unittest.TestCase):

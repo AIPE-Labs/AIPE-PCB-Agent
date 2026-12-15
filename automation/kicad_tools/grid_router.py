@@ -83,6 +83,15 @@ SMOOTH_POLICIES = ('none', 'diagonal', 'arc')
 BEAUTIFY_STAGES = ('pre_routed', 'fanout', 'critical', 'power', 'signal', 'negotiate', 'retry')
 
 
+# Work done by the searches of this process: every node an A* search (hard or soft) takes off its heap and expands.
+# The count depends on the inputs only, not on the machine's speed; run_plan reports it next to the wall time.
+WORK = dict(expansions=0, searches=0)
+
+
+def _count_work(expanded):
+    WORK['expansions'] += int(expanded); WORK['searches'] += 1
+
+
 def normalise_style(style):
     """Merge a plan ``style`` dict over ``STYLE_DEFAULTS`` (validated) and resolve the derived defaults."""
     style = dict(style or {})
@@ -437,11 +446,11 @@ class Grid:
                 while k in parent:
                     k = parent[k]; path.append(dec(k))
                 path.reverse()
-                self.last_expanded = expanded
+                self.last_expanded = expanded; _count_work(expanded)
                 return path
             expanded += 1
             if expanded > max_nodes:
-                self.last_expanded = expanded
+                self.last_expanded = expanded; _count_work(expanded)
                 return None
             pref = directions[l] if l < len(directions) else None
             d_in = pg.NO_DIR
@@ -475,6 +484,7 @@ class Grid:
                     nk = enc(x, y, ll); nc = cost + via_cost
                     if nc < costs.get(nk, inf):
                         costs[nk] = nc; parent[nk] = k; heapq.heappush(heap, (nc + h(x, y, ll), nc, nk))
+        _count_work(expanded)
         self.last_expanded = expanded  # heap exhausted: the reachable space is closed, no path exists
         return None
 
@@ -537,9 +547,11 @@ class Grid:
                 while k in parent:
                     k = parent[k]; path.append(dec(k))
                 path.reverse()
+                _count_work(expanded)
                 return path
             expanded += 1
             if expanded > max_nodes:
+                _count_work(expanded)
                 return None
             for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
                 xx, yy = x + dx, y + dy
@@ -567,6 +579,7 @@ class Grid:
                     nk = enc(x, y, ll); nc = cost + via_cost + vextra + extra
                     if nc < costs.get(nk, inf):
                         costs[nk] = nc; parent[nk] = k; heapq.heappush(heap, (nc + h(x, y, ll), nc, nk))
+        _count_work(expanded)
         return None
 
 
@@ -1453,6 +1466,7 @@ class Router:
         for rnd in range(rounds):
             if deadline is not None and time.monotonic() > deadline:
                 log.append(dict(round=rnd, result='time_budget: remaining rounds skipped'))
+                self.deadline_stops = getattr(self, 'deadline_stops', 0) + 1
                 break
             current = [u for u in self.unresolved if u.get('stage') == 'route']
             failing = {u['net'] for u in current}
@@ -1573,6 +1587,8 @@ class Router:
             self.release_lanes({lane[2] for lane in self._lanes if lane[2] not in failing} if keep_own else None)
             for record in [u for u in self.unresolved if u.get('stage') == 'route']:
                 net = record['net']
+                if net in self.code and deadline is not None and time.monotonic() > deadline:
+                    self.deadline_stops = getattr(self, 'deadline_stops', 0) + 1  # recorded only: the record is skipped as before
                 if net not in self.code or (deadline is not None and time.monotonic() > deadline):
                     continue
                 path = self._hard_path(tuple(record['start']), tuple(record['end']), net, layers, allow_front_fallback)
@@ -2134,6 +2150,14 @@ def run_plan(board, plan, router_factory=None):
     deadline = start + budget if budget > 0 else None
     checkpoint = plan.get('checkpoint')
     budget_log = []
+    work_start = dict(WORK)  # the counter is per process: this run's work is the difference
+    stage_work = []
+
+    def work_done():
+        return WORK['expansions'] - work_start['expansions']
+
+    def mark_work(stage):  # cumulative expansions when a stage ends, with the wall time, for calibrating a work budget
+        stage_work.append(dict(stage=stage, expansions=work_done(), seconds=round(time.monotonic() - start, 1)))
 
     budget_logged = set()
 
@@ -2141,7 +2165,7 @@ def run_plan(board, plan, router_factory=None):
         if deadline is not None and time.monotonic() > deadline:
             if stage not in budget_logged:
                 budget_logged.add(stage)
-                budget_log.append(dict(stage=stage, seconds=round(time.monotonic() - start, 1), note='time budget exceeded: stage skipped or cut short'))
+                budget_log.append(dict(stage=stage, seconds=round(time.monotonic() - start, 1), expansions=work_done(), note='time budget exceeded: stage skipped or cut short'))
             return True
         return False
 
@@ -2252,6 +2276,7 @@ def run_plan(board, plan, router_factory=None):
     if rest:
         groups.append(rest)
     trial_log, selected = [], []
+    mark_work('before_signal')
     router.stage = 'signal'
     for group_index, members in enumerate(g for g in groups if g):
         def pin(order):  # the plan's signal_pinned nets (names or prefixes) first, in that order, then the rest in the trial's order
@@ -2266,7 +2291,8 @@ def run_plan(board, plan, router_factory=None):
         trial_seconds = None
         while index < trials:
             if index > 0 and deadline is not None and trial_seconds is not None and time.monotonic() + 1.2 * trial_seconds > deadline:
-                budget_log.append(dict(stage='signal', trial=index, note=f'trial skipped: {round(trial_seconds)} s per trial do not fit the remaining budget'))
+                budget_log.append(dict(stage='signal', trial=index, seconds=round(time.monotonic() - start, 1), expansions=work_done(),
+                                       note=f'trial skipped: {round(trial_seconds)} s per trial do not fit the remaining budget'))
                 break  # a cut-short trial would only force a costly replay of the best complete one
             trial_start = time.monotonic()
             if index < len(meta):
@@ -2297,7 +2323,8 @@ def run_plan(board, plan, router_factory=None):
                         pts = list(dict.fromkeys((p[0], p[1], p[2]) for p in router.ports.get(left, [])))
                         if len(pts) >= 2:
                             router.unresolved.append(dict(stage='route', net=left, start=pts[0], end=pts[1], expanded=0, reason='time_budget'))
-                    budget_log.append(dict(stage='signal', trial=index, routed=position, left=len(order) - position, seconds=round(time.monotonic() - start, 1)))
+                    budget_log.append(dict(stage='signal', trial=index, routed=position, left=len(order) - position, seconds=round(time.monotonic() - start, 1),
+                                           expansions=work_done()))
                     cut_short = True
                     break
                 router.recording_net = net
@@ -2307,7 +2334,8 @@ def run_plan(board, plan, router_factory=None):
             failed_nets = {u['net'] for u in new_failures}
             unresolved = len(new_failures)
             total = sum(router.length.values())
-            group_log.append(dict(trial=index, group=group_index, order=name, unresolved=unresolved, track_mm=round(total, 1), failed_nets=sorted(failed_nets)))
+            group_log.append(dict(trial=index, group=group_index, order=name, unresolved=unresolved, track_mm=round(total, 1), failed_nets=sorted(failed_nets),
+                                  expansions_after=work_done(), seconds_after=round(time.monotonic() - start, 1)))
             key = (unresolved, round(total, 3))
             if best is None or key < best[0]:
                 best = (key, index, failed_nets)
@@ -2330,6 +2358,7 @@ def run_plan(board, plan, router_factory=None):
     save_checkpoint('signal')
     # stranded ground pads (no escape via fitted in the fan-out): a short connection to the nearest via or plated pad of the net
     stranded_log = []
+    mark_work('signal')
     router.stage = 'stranded'
     if ground and ground.get('route_stranded') and router.stranded.get(ground_net):
         stranded_set = set(router.stranded[ground_net])
@@ -2353,6 +2382,7 @@ def run_plan(board, plan, router_factory=None):
             stranded_log.append(dict(ref=port[3], pad=port[4], routed=routed, anchors_tried=len(anchors)))
         save_checkpoint('stranded')
     ripup_log = []
+    mark_work('stranded')
     router.stage = 'negotiate'
     if int(plan.get('ripup_rounds', 0)) > 0 and any(u.get('stage') == 'route' for u in router.unresolved) and not over_budget('negotiate'):
         ripup_log = router.negotiate(signal_layers if signal_layers else router.default_layers(remaining[0]) if remaining else (0,),
@@ -2360,11 +2390,13 @@ def run_plan(board, plan, router_factory=None):
                                      penalty=float(plan.get('ripup_penalty', 40.0)), protected=excluded, deadline=deadline)
         save_checkpoint('negotiate')
     retried = 0
+    mark_work('negotiate')
     router.stage = 'retry'
     if any(u.get('stage') == 'route' for u in router.unresolved) and not over_budget('retry'):  # connections that became routable while later nets moved
         retried = router.retry_unresolved(signal_layers if signal_layers else tuple(range(router.nl)), allow_front_fallback=plan.get('front_fallback', True),
                                           deadline=deadline)
         save_checkpoint('retry')
+    mark_work('retry')
     if plan.get('prune_vias', True):
         router.prune_unused_vias(exclude_nets=set(power) | ({ground_net} if ground_net else set()))
     beautify_report = None
@@ -2385,7 +2417,11 @@ def run_plan(board, plan, router_factory=None):
                   signal_order_selected=(selected[0] if len(selected) == 1 else selected) if selected else None, ripup_rounds=ripup_log,
                   retried=retried, stranded_routing=stranded_log,
                   time_budget=dict(seconds=budget, exceeded=bool(deadline is not None and time.monotonic() > deadline), log=budget_log) if deadline is not None else None,
-                  graphics_registered=len(router.graphics))
+                  graphics_registered=len(router.graphics),
+                  # stopped_by: 'wall_time_limit' when the time box skipped or cut anything (then the copper depends on the machine's speed)
+                  work=dict(expansions=work_done(), searches=WORK['searches'] - work_start['searches'], by_stage=stage_work,
+                            deadline_stops=len(budget_log) + int(getattr(router, 'deadline_stops', 0)),
+                            stopped_by='wall_time_limit' if budget_log or getattr(router, 'deadline_stops', 0) else 'completed'))
     if beautify_report is not None:
         report['beautify'] = beautify_report
     if plan.get('save'):

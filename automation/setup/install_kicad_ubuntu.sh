@@ -5,7 +5,15 @@
 set -euo pipefail
 SUDO=""; [ "$(id -u)" -eq 0 ] || SUDO="sudo"
 export DEBIAN_FRONTEND=noninteractive
-$SUDO add-apt-repository -y ppa:kicad/kicad-10.0-releases
+# Launchpad occasionally answers the PPA key lookup with HTTP 500 ("GPGKeyTemporarilyNotFoundError"); retry it.
+for attempt in 1 2 3 4; do
+    if $SUDO add-apt-repository -y ppa:kicad/kicad-10.0-releases; then
+        break
+    fi
+    [ "$attempt" -lt 4 ] || { echo "adding the KiCad PPA failed after $attempt attempts" >&2; exit 1; }
+    echo "adding the KiCad PPA failed (attempt $attempt); retrying in 30 s" >&2
+    sleep 30
+done
 # The Ubuntu mirrors occasionally refuse single package downloads ("Connection failed"); retry the whole step.
 PACKAGES="kicad kicad-symbols kicad-footprints libngspice0 python3-numpy python3-yaml python3-shapely python3-scipy python3-pytest"
 for attempt in 1 2 3 4; do

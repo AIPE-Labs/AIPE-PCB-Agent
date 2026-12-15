@@ -1,0 +1,172 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/AIPE-Labs/AIPE-PCB-Agent/blob/main/automation/dab_v1/schema/set-summary-1.schema.json",
+  "title": "AIPE-PCB-Agent set summary, version 1",
+  "description": "DIR/summary.json: every board of the project directory that has a summary. The stdout of a build or verify call for several boards is the same object restricted to the boards of the call (without statement, tools, rule_set, request and totals, which are in the file).",
+  "type": "object",
+  "required": [
+    "schema",
+    "outcome",
+    "outcome_exit_code",
+    "reason",
+    "boards"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aipe.pcb-agent/set-summary/1"
+    },
+    "outcome": {
+      "enum": [
+        "generated_clean",
+        "failed",
+        "generated_not_clean",
+        "partial"
+      ],
+      "description": "the worst board outcome: failed > generated_not_clean > partial > generated_clean"
+    },
+    "outcome_exit_code": {
+      "enum": [
+        0,
+        1,
+        4,
+        5
+      ]
+    },
+    "reason": {
+      "type": "string"
+    },
+    "failed_stage": {
+      "type": "string"
+    },
+    "boards": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "outcome",
+          "not_clean_reasons",
+          "reason",
+          "summary"
+        ],
+        "properties": {
+          "outcome": {
+            "type": "string"
+          },
+          "not_clean_reasons": {
+            "type": "array"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "selection_applied": {
+            "type": "boolean"
+          },
+          "summary": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "boards_without_summary": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "statement": {
+      "type": "object",
+      "required": [
+        "is",
+        "is_not"
+      ],
+      "properties": {
+        "is": {
+          "type": "string"
+        },
+        "is_not": {
+          "type": "string"
+        }
+      }
+    },
+    "tools": {
+      "type": "object",
+      "required": [
+        "aipe_pcb_agent",
+        "kicad",
+        "python",
+        "pcbnew",
+        "numpy"
+      ],
+      "description": "python, pcbnew and numpy are those of KiCad's interpreter",
+      "properties": {
+        "aipe_pcb_agent": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "kicad": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "python": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pcbnew": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "numpy": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "host_python": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "rule_set": {
+      "type": "object",
+      "required": [
+        "id",
+        "requirement_sha256"
+      ]
+    },
+    "request": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "totals": {
+      "type": "object",
+      "required": [
+        "erc_errors",
+        "erc_warnings",
+        "drc_errors",
+        "drc_warnings",
+        "open_connections",
+        "schematic_parity_errors",
+        "wall_time_s"
+      ]
+    },
+    "summary": {
+      "type": "string"
+    },
+    "project_dir": {
+      "type": "string"
+    }
+  }
+}

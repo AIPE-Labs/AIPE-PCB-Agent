@@ -6,7 +6,7 @@ run from the repository root. `<board>` is `primary-power`, `secondary-power` or
 ## Start here
 
 ```text
-python -m pip install "aipe-pcb-agent @ git+https://github.com/AIPE-Labs/AIPE-PCB-Agent@v0.3.0"
+python -m pip install "aipe-pcb-agent @ git+https://github.com/AIPE-Labs/AIPE-PCB-Agent@v0.4.0"
 aipe-pcb describe
 ```
 
@@ -16,9 +16,11 @@ its exit codes. The table below says the same for people.
 | Command | Needs a clone | Needs KiCad 10 | Exit codes |
 |---|---|---|---|
 | `aipe-pcb describe` | no | no | 0 |
-| `aipe-pcb doctor [--require-kicad]` | no | no | 0; 2 with `--require-kicad` when KiCad 10 is missing |
+| `aipe-pcb doctor [--require-kicad]` | no | no | 0; 3 with `--require-kicad` when a board build would be `not_executed` |
 | `aipe-pcb self-test` | no | no | 0 every check passed; 1 a check failed |
-| `aipe-pcb new-project --project-dir DIR [--from-workflows F \| --selection F]` | no | no | 0; 2 selection refused |
+| `aipe-pcb new-project --project-dir DIR [--request F \| --from-workflows RUN_DIR]` | no | no | 0 written; 2 refused |
+| `aipe-pcb build --project-dir DIR --board B\|all ...`, `aipe-pcb verify ...` | no | yes | the outcome: 0, 1, 2, 3, 4 or 5 (below) |
+| `aipe-pcb summary --project-dir DIR [--board B\|all]` | no | no | the stored outcome; 2 when nothing is stored |
 | `python -m automation.dab_v1.pipeline ...` | yes | yes | 0; 1 a stage failed or a connection is open |
 | `python -m automation.dab_v1.ci_gate ...`, `clean ...` | yes | no | see below |
 | `python -m automation.knowledge.query ...` | yes | no | 0 |
@@ -27,8 +29,8 @@ its exit codes. The table below says the same for people.
 The wheel installs a top-level package named `automation`; install it into an environment of its own.
 
 `aipe-pcb self-test` checks the packaged requirement set, the insulation lookups against IEC 60664-1 table values and
-a hand calculation, the router search on a hand-solved grid, the size and content of the part models, and the device
-selection. It does not generate a KiCad file and does not run ERC or DRC, with or without KiCad installed, and says so
+a hand calculation, the router search on a hand-solved grid, the size and content of the part models, and the board
+request (applied, and refused for a module, a rating below the bus and a bus above the requirement file's). It does not generate a KiCad file and does not run ERC or DRC, with or without KiCad installed, and says so
 in its last line.
 
 ## Environment
@@ -45,28 +47,38 @@ in its last line.
 
 ## DAB boards
 
+The commands a caller uses, and their full contract (request format, summaries, outcomes, resuming, file layout), are
+in [workflows-interface.md](workflows-interface.md). In short:
+
 | Command | Does | Exit code |
 |---|---|---|
-| `aipe-pcb new-project --project-dir <dir> --from-workflows <envelope.json>` (also `python -m automation.dab_v1.selection ...`) | Creates `<dir>/requirements` from the example and writes `selection.json` from the `semiconductor-screening` envelope of an AIPE-Workflows run. `--selection <file>` takes a hand-written selection instead. Prints a JSON object (`project_dir`, `switches`, `next`). | 0; 2 when the selection is refused (reason on stdout, e.g. a package other than TO-247-4) |
-| `python -m automation.dab_v1.pipeline --board <board> [--stages schematic,floorplan,copper,route,verify] [--time-budget <s>]` | Generates the board. Prints one JSON line per stage (`stage`, `ok`, `seconds`) and writes `verification/pipeline_<board>.json`. | 0 when every stage is ok; 1 otherwise. `verify` is not ok while any connection is open. |
-| `python -m automation.dab_v1.ci_gate --board <board> [--require-routed]` | Reads the records of the last run, prints a Markdown summary. | 1 when the run is inconsistent (failed stage, ERC findings, netlist mismatch, DRC findings other than open connections, failed exports); open connections fail only with `--require-routed` |
+| `aipe-pcb new-project --project-dir <dir> [--request <request.json> \| --from-workflows <run dir>]` | Writes `<dir>/requirements` from the packaged requirement set. A board request (schema `aipe.pcb-agent/board-request/1`: bridge devices with ratings and the run's nominal bus voltages) is checked, applied and stored byte for byte as `requirements/board-request.json`; `--from-workflows` converts the screening and requirements records of an AIPE-Workflows run directory into one. | 0 `written`; 2 `refused`, nothing written: a package other than TO-247-4 or a module, `vds_rating_V` below the bus voltage of the requirement file, `dc_bus_V` above it, a malformed request |
+| `aipe-pcb build --project-dir <dir> --board <board>\|all [--time-budget <s>] [--stages ...] [--resume]` | Generates, routes and verifies; writes `summary_<board>.json` and `summary.json`. | the outcome (table below) |
+| `aipe-pcb verify --project-dir <dir> --board <board>\|all` | ERC, DRC with schematic parity, netlist equality, exports and the summaries for boards that exist. | the outcome |
+| `aipe-pcb summary --project-dir <dir> [--board <board>\|all]` | Prints the stored summary; runs nothing. | the stored outcome; 2 when nothing is stored |
+| `python -m automation.dab_v1.pipeline --board <board> [--stages ...] [--time-budget <s>]` | The stage driver behind `build`, for development from a clone: one JSON line per stage, `verification/pipeline_<board>.json`. Project directory from `AIPE_DAB_PROJECT_DIR`. | 0 when every stage is ok; 1 otherwise |
+| `python -m automation.dab_v1.ci_gate --board <board> [--require-routed]` | Reads the records of the last run, prints a Markdown summary. | 1 when the run is inconsistent; open connections fail only with `--require-routed` |
 | `python -m automation.dab_v1.clean --board <board>` | Removes the generated files of one board; never touches `requirements/`. | 0 |
 
-`selection.json`:
+Stdout of `new-project`, `build`, `verify` and `summary` is exactly one JSON object with `outcome` and `reason`;
+progress goes to stderr.
 
-```json
-{"schema": 1,
- "source": {"kind": "aipe-workflows", "task": "semiconductor-screening"},
- "switches": {"primary":   {"mpn": "C4MS047120K", "maker": "Wolfspeed", "package": "TO-247-4", "rth_jc_K_per_W": 0.635},
-              "secondary": {"mpn": "C3M0025065K", "maker": "Wolfspeed", "package": "TO-247-4"}}}
-```
+| Outcome | Exit | Meaning |
+|---|---|---|
+| `generated_clean` | 0 | every stage ran; no ERC or DRC finding of any severity; no open connection; netlists equal; exports complete. The only pass |
+| `failed` | 1 | a stage crashed or timed out, or the records are inconsistent; `failed_stage` names the stage |
+| `refused` | 2 | the request, the requirement set or the options were refused before anything was generated |
+| `not_executed` | 3 | KiCad 10 with `pcbnew` and numpy in its Python was not found; nothing was generated |
+| `generated_not_clean` | 4 | every stage ran; `not_clean_reasons` lists `open_connections`, `erc_errors`, `erc_warnings`, `drc_errors`, `drc_warnings`, `schematic_parity` |
+| `partial` | 5 | only some stages were asked for (`--stages`) |
 
 Outputs, all under the project directory:
 
 | Path | Content |
 |---|---|
 | `<board>/dab-*.kicad_pro`, `.kicad_sch`, `.kicad_pcb`, `.kicad_dru`, `libraries/` | The KiCad 10 project |
-| `verification/summary_<board>.json` | One record per board: `erc.finding_count`, `drc.finding_counts` (`violations`, `unconnected_items`, `schematic_parity`), `drc.by_type`, `routing` (`tracks`, `vias`, `unresolved`, `seconds`), `netlist.passed`, `copper_islands.passed`, `export.status`, hashes of inputs and requirement files |
+| `summary_<board>.json`, `summary.json` | The result a caller reads: outcome, tools, rule-set and request hashes, ERC and DRC counts by severity, routing counts with the router's work (`expansions`) and `stopped_by`, file hashes, wall times. Schemas in `automation/dab_v1/schema/` |
+| `verification/summary_<board>.json` | The working record behind it, one per board: `erc.finding_count`, `drc.finding_counts` (`violations`, `unconnected_items`, `schematic_parity`), `drc.by_type`, `routing` (`tracks`, `vias`, `unresolved`, `seconds`), `netlist.passed`, `copper_islands.passed`, `export.status`, hashes of inputs and requirement files |
 | `verification/erc/*/run.json`, `verification/drc/*/run.json` | Every `kicad-cli` run: command, hashes, counts, report |
 | `verification/engineering_checks/` | Layout metrics against the design targets, routing quality, HV-to-SELV barrier geometry, pour islands |
 | `manufacturing/<board>/` | Gerbers, drill, BOM, placement, STEP, PDFs, netlist and `export-manifest.json` |

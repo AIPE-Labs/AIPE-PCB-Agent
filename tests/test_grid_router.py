@@ -99,6 +99,30 @@ class GridTests(unittest.TestCase):
         self.assertTrue(all(n[2] == 0 for n in path))
         self.assertTrue(all(n[0] != 10 or n[1] in (1, 9) for n in path))
 
+    def test_every_search_adds_its_expansions_to_the_work_counter(self):
+        # the counter is what a work budget will be measured in: found, closed and capped searches all count, hard and soft
+        g = self.grid()
+        g.occ[0, 2:9, 10] = -1
+        before = dict(gr.WORK)
+        self.assertIsNotNone(g.astar((2, 5, 0), (18, 5, 0), 7, (0,)))
+        found = g.last_expanded
+        self.assertGreater(found, 0)
+        g.occ[0, :, 10] = -1
+        self.assertIsNone(g.astar((2, 5, 0), (18, 5, 0), 7, (0,)))  # closed space: heap exhausted
+        closed = g.last_expanded
+        self.assertIsNone(g.astar((2, 5, 0), (18, 5, 0), 7, (0,), max_nodes=5))  # capped
+        self.assertEqual(g.last_expanded, 6)
+        self.assertEqual(gr.WORK['expansions'] - before['expansions'], found + closed + 6)
+        self.assertEqual(gr.WORK['searches'] - before['searches'], 3)
+        mid = dict(gr.WORK)
+        self.assertIsNotNone(g.astar_soft((2, 5, 0), (18, 5, 0), 7, (0, 1)))
+        self.assertGreater(gr.WORK['expansions'], mid['expansions'])
+        self.assertEqual(gr.WORK['searches'] - mid['searches'], 1)
+        # same inputs, same count: the measure does not depend on the machine
+        again = dict(gr.WORK)
+        self.assertIsNotNone(g.astar_soft((2, 5, 0), (18, 5, 0), 7, (0, 1)))
+        self.assertEqual(gr.WORK['expansions'] - again['expansions'], again['expansions'] - mid['expansions'])
+
     def test_astar_changes_layer_only_when_allowed(self):
         g = self.grid()
         g.occ[0, :, 10] = -1
@@ -429,6 +453,11 @@ class SyntheticBoardTests(unittest.TestCase):
         self.assertEqual(report['saved']['footprints'], len(SYNTHETIC_PARTS))
         self.assertEqual(report['saved']['zones'], 3)
         self.assertEqual(report['grid']['layers'], SYNTHETIC_PLAN['layers'])
+        # the report states the work done and what stopped the router; no time box here, so it ran to completion
+        self.assertGreater(report['work']['expansions'], 0)
+        self.assertGreater(report['work']['searches'], 0)
+        self.assertEqual((report['work']['stopped_by'], report['work']['deadline_stops']), ('completed', 0))
+        self.assertEqual(report['work']['by_stage'][-1]['expansions'], report['work']['expansions'])
         self.assertEqual(summary['track_widths']['VBUS'], [1.0])
         self.assertEqual(summary['track_widths']['GATE'], [0.3])
         self.assertIn('GND', summary['track_widths'])
