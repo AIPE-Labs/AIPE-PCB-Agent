@@ -18,6 +18,9 @@
 - `doctor` prints `outcome` (`ready` or `not_executed`) and `reason` like every other command; the contract said so
   and 0.4.0 did not do it. Without `--require-kicad` its exit code stays 0.
 - The heading of 0.4.0 below said 2026-12-14; the tag was created on 2026-12-15.
+- `automation/setup/install_kicad_ubuntu.sh` stopped when any repository configured on the machine failed the index
+  refresh, also one unrelated to KiCad (seen on a CI runner: a vendor repository answering 403). The refresh may now
+  report errors; the installation of the packages decides.
 
 ### Added
 - `tools.host_numpy` and `tools.host_shapely` in `doctor` and in every summary (the pours depend on Shapely).
